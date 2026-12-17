@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="light dark">
     <title>Redmine Companion</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="kanban.css">
     <link rel="stylesheet" href="icons.css">
 </head>
 
@@ -61,6 +62,10 @@
 
         <button class="tab" data-page="issues" data-i18n="tabs.issues">
             Мои задачи
+        </button>
+
+        <button class="tab" data-page="kanban" data-i18n="tabs.board">
+            Доска
         </button>
 
         <button class="tab" data-page="journal" data-i18n="tabs.journal">
@@ -274,6 +279,31 @@
 
         </div>
 
+    </div>
+
+    <!-- =================== КАНБАН =================== -->
+
+    <div id="kanbanPage" class="page" hidden>
+        <div class="kanban-toolbar">
+            <div class="issues-switch" id="kanbanSourceSwitch">
+                <button type="button" class="switch-btn active" data-source="assigned" data-i18n="issues.assignedToMe">Назначены мне</button>
+                <button type="button" class="switch-btn" data-source="authored" data-i18n="issues.createdByMe">Созданы мной</button>
+                <button type="button" class="switch-btn" data-source="watched" data-i18n="issues.watched">Под наблюдением</button>
+            </div>
+            <div class="issues-switch" id="kanbanModeSwitch">
+                <button type="button" class="switch-btn active" data-mode="active" data-i18n="issues.filterActive">Активные</button>
+                <button type="button" class="switch-btn" data-mode="all" data-i18n="issues.filterAll">Все</button>
+            </div>
+            <select id="kanbanProjectFilter" class="issues-sort-select" aria-label="Проект">
+                <option value="" data-i18n="kanban.allProjects">Все проекты</option>
+            </select>
+            <select id="kanbanTrackerFilter" class="issues-sort-select" aria-label="Трекер">
+                <option value="" data-i18n="kanban.allTrackers">Все трекеры</option>
+            </select>
+        </div>
+        <div id="kanbanFeedback" class="kanban-feedback" role="status" aria-live="polite" hidden></div>
+        <div class="kanban-hint" data-i18n="kanban.dragHint">Перетаскивайте карточки между колонками, чтобы менять статус</div>
+        <div id="kanbanBoard" class="kanban-board"></div>
     </div>
 
     <!-- =================== ЖУРНАЛ =================== -->
@@ -540,6 +570,7 @@
 <script src="services/NotificationBuilder.js"></script>
 <script src="services/IssueFilterService.js"></script>
 <script src="services/IssueSearchService.js"></script>
+<script src="services/KanbanRenderer.js"></script>
 <script src="Apps.js"></script>
 <script src="app.js"></script>
 

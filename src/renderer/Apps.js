@@ -56,6 +56,18 @@ class App {
         this.sortKey = "updated_desc";
         this.filters = { projectId: "", trackerId: "", statusId: "" };
 
+        // Kanban board state
+        this.kanbanBoard = document.getElementById("kanbanBoard");
+        this.kanbanFeedback = document.getElementById("kanbanFeedback");
+        this.kanbanSourceButtons = document.querySelectorAll("#kanbanSourceSwitch .switch-btn");
+        this.kanbanModeButtons = document.querySelectorAll("#kanbanModeSwitch .switch-btn");
+        this.kanbanProjectFilter = document.getElementById("kanbanProjectFilter");
+        this.kanbanTrackerFilter = document.getElementById("kanbanTrackerFilter");
+        this.kanbanSources = { assigned: true, authored: false, watched: false };
+        this.kanbanProjectId = "";
+        this.kanbanTrackerId = "";
+        this.kanbanPendingMoves = new Set();
+
         this.pollInterval = document.getElementById("pollInterval");
         this.maxIssues = document.getElementById("maxIssues");
         this.themeSelect = document.getElementById("themeSelect");
@@ -239,6 +251,38 @@ class App {
 
         });
 
+        // Kanban source and project/tracker filters
+        this.kanbanSourceButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const source = btn.dataset.source;
+                const enabled = Object.values(this.kanbanSources).filter(Boolean).length;
+                if (this.kanbanSources[source] && enabled === 1) return;
+                this.kanbanSources[source] = !this.kanbanSources[source];
+                btn.classList.toggle("active", this.kanbanSources[source]);
+                this.rerender();
+            });
+        });
+
+        this.kanbanModeButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const mode = btn.dataset.mode;
+                if (mode !== "active" && mode !== "all") return;
+                this.issueFilter = mode;
+                this.updateFilterButtons();
+                this.rerender();
+            });
+        });
+
+        this.kanbanProjectFilter.addEventListener("change", () => {
+            this.kanbanProjectId = this.kanbanProjectFilter.value;
+            this.rerender();
+        });
+
+        this.kanbanTrackerFilter.addEventListener("change", () => {
+            this.kanbanTrackerId = this.kanbanTrackerFilter.value;
+            this.rerender();
+        });
+
         // Профили
         this.profileSelect.addEventListener("change", async () => {
 
@@ -318,17 +362,26 @@ class App {
         await window.api.updateIssueStatus(issue.id, newStatusId);
 
         const statusInfo = (this.lastDashboard?.statuses || [])
-            .find(status => status.id === newStatusId);
-
-        issue.status = {
-
+            .find(status => String(status.id) === String(newStatusId));
+        const newStatus = {
             id: newStatusId,
-            name: statusInfo ? statusInfo.name : issue.status.name
-
+            name: statusInfo ? statusInfo.name : (issue.status?.name || "")
         };
 
-        await this.history.update(issue);
+        // A task can exist in several source arrays. Keep every copy in sync.
+        const pools = [
+            this.lastDashboard?.assigned || [],
+            this.lastDashboard?.authored || [],
+            this.lastDashboard?.watched || [],
+            this.lastDashboard?.all || []
+        ];
+        pools.forEach(pool => pool.forEach(candidate => {
+            if (String(candidate.id) === String(issue.id))
+                candidate.status = { ...newStatus };
+        }));
 
+        issue.status = { ...newStatus };
+        await this.history.update(issue);
         this.rerender();
 
     }
@@ -701,6 +754,8 @@ class App {
 
         this.syncing = false;
         this.lastDashboard = null;
+        if (this.kanbanBoard) this.kanbanBoard.innerHTML = "";
+        if (this.kanbanFeedback) this.kanbanFeedback.hidden = true;
         this.closedStatuses = new Set();
         this.currentUser = null;
         this.activities = null;
@@ -1058,7 +1113,100 @@ class App {
 
         // Общее количество без дублей
         this.allCount.innerText = shown.size;
+        this.renderKanban(dashboard);
 
+    }
+
+    // ===================================================================== Kanban
+
+    computeKanbanIssues(dashboard) {
+        const map = new Map();
+        if (this.kanbanSources.assigned)
+            (dashboard.assigned || []).forEach(issue => map.set(String(issue.id), issue));
+        if (this.kanbanSources.authored)
+            (dashboard.authored || []).forEach(issue => map.set(String(issue.id), issue));
+        if (this.kanbanSources.watched)
+            (dashboard.watched || []).forEach(issue => map.set(String(issue.id), issue));
+        return [...map.values()];
+    }
+
+    updateKanbanSelect(select, items, allKey, selected) {
+        const previous = String(selected || "");
+        select.innerHTML = "";
+        const all = document.createElement("option");
+        all.value = "";
+        all.textContent = I18nService.t(allKey);
+        select.appendChild(all);
+        items.forEach(item => {
+            const option = document.createElement("option");
+            option.value = String(item.id);
+            option.textContent = item.name;
+            select.appendChild(option);
+        });
+        select.value = items.some(item => String(item.id) === previous) ? previous : "";
+        return select.value;
+    }
+
+    renderKanban(dashboard) {
+        if (!this.kanbanBoard || !dashboard) return;
+        const sourceIssues = this.computeKanbanIssues(dashboard);
+        let filtered = IssueFilterService.filter(sourceIssues, this.issueFilter, this.closedStatuses);
+        const options = IssueFilterService.collectOptions(dashboard.all || sourceIssues);
+        this.kanbanProjectId = this.updateKanbanSelect(this.kanbanProjectFilter, options.projects, "kanban.allProjects", this.kanbanProjectId);
+        this.kanbanTrackerId = this.updateKanbanSelect(this.kanbanTrackerFilter, options.trackers, "kanban.allTrackers", this.kanbanTrackerId);
+
+        if (this.kanbanProjectId)
+            filtered = filtered.filter(issue => String(issue.project?.id) === String(this.kanbanProjectId));
+        if (this.kanbanTrackerId)
+            filtered = filtered.filter(issue => String(issue.tracker?.id) === String(this.kanbanTrackerId));
+
+        this.kanbanModeButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.mode === this.issueFilter));
+        KanbanRenderer.render(this.kanbanBoard, {
+            statuses: dashboard.statuses || [],
+            issues: filtered
+        }, {
+            onDrop: (issueId, statusId) => this.handleKanbanDrop(issueId, statusId)
+        });
+    }
+
+    async handleKanbanDrop(issueId, statusId) {
+        const id = String(issueId);
+        if (this.kanbanPendingMoves.has(id)) return;
+        const pools = [
+            this.lastDashboard?.assigned || [],
+            this.lastDashboard?.authored || [],
+            this.lastDashboard?.watched || []
+        ];
+        const issue = pools.flat().find(item => String(item.id) === id);
+        if (!issue || String(issue.status?.id) === String(statusId)) return;
+
+        this.kanbanPendingMoves.add(id);
+        this.showKanbanFeedback("", false);
+        try {
+            await this.handleStatusChange(issue, Number(statusId));
+            this.showKanbanFeedback(I18nService.t("kanban.moveSuccess"), false, true);
+        } catch (ex) {
+            this.showKanbanFeedback(I18nService.t("kanban.moveError") + ": " + ErrorUtils.format(ex), true);
+        } finally {
+            this.kanbanPendingMoves.delete(id);
+            if (this.lastDashboard) this.renderKanban(this.lastDashboard);
+        }
+    }
+
+    showKanbanFeedback(message, isError, autoHide = false) {
+        if (!this.kanbanFeedback) return;
+        this.kanbanFeedback.textContent = message || "";
+        this.kanbanFeedback.hidden = !message;
+        this.kanbanFeedback.classList.toggle("error", !!isError);
+        this.kanbanFeedback.classList.toggle("success", !!message && !isError);
+        if (autoHide && message) {
+            clearTimeout(this.kanbanFeedbackTimer);
+            this.kanbanFeedbackTimer = setTimeout(() => {
+                if (!this.kanbanFeedback) return;
+                this.kanbanFeedback.hidden = true;
+                this.kanbanFeedback.textContent = "";
+            }, 3500);
+        }
     }
 
     startAutoSync() {

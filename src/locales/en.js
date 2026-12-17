@@ -9,6 +9,7 @@
 
         "tabs.overview": "Overview",
         "tabs.issues": "My Issues",
+        "tabs.board": "Kanban",
         "tabs.journal": "Journal",
         "tabs.settings": "Settings",
 
@@ -143,6 +144,15 @@
         "settings.eventPriority": "Priority changes",
         "settings.eventDue": "Due date changes",
         "settings.version": "Version",
+
+        "kanban.allProjects": "All projects",
+        "kanban.allTrackers": "All trackers",
+        "kanban.noData": "No Redmine statuses found",
+        "kanban.noIssues": "No issues match the selected filters",
+        "kanban.columnEmpty": "Drop an issue here",
+        "kanban.dragHint": "Drag cards between columns to change their status",
+        "kanban.moveError": "Could not change issue status",
+        "kanban.moveSuccess": "Issue status updated",
 
         "statusNames": {
             "Новая": "New",

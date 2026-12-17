@@ -9,6 +9,7 @@
 
         "tabs.overview": "Обзор",
         "tabs.issues": "Мои задачи",
+        "tabs.board": "Доска",
         "tabs.journal": "Журнал",
         "tabs.settings": "Настройки",
 
@@ -143,6 +144,15 @@
         "settings.eventPriority": "Смена приоритета",
         "settings.eventDue": "Смена срока",
         "settings.version": "Версия",
+
+        "kanban.allProjects": "Все проекты",
+        "kanban.allTrackers": "Все трекеры",
+        "kanban.noData": "Статусы Redmine не найдены",
+        "kanban.noIssues": "По выбранным фильтрам задач нет",
+        "kanban.columnEmpty": "Перетащите задачу сюда",
+        "kanban.dragHint": "Перетаскивайте карточки между колонками, чтобы менять статус",
+        "kanban.moveError": "Не удалось изменить статус",
+        "kanban.moveSuccess": "Статус задачи изменён",
 
         "statusNames": {
             "Новая": "Новая",
