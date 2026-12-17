@@ -485,6 +485,17 @@
 
             </div>
 
+            <label data-i18n="settings.notificationScopeLabel">По каким задачам присылать уведомления</label>
+
+            <div class="settings-row">
+                <select id="notificationScope">
+                    <option value="assigned" data-i18n="settings.notificationScopeAssigned">Только назначенные мне</option>
+                    <option value="authored" data-i18n="settings.notificationScopeAuthored">Созданные мной</option>
+                    <option value="watched" data-i18n="settings.notificationScopeWatched">Наблюдаемые мной</option>
+                    <option value="all" data-i18n="settings.notificationScopeAll">Все задачи проекта</option>
+                </select>
+            </div>
+
             <label data-i18n="settings.events">О чём уведомлять</label>
 
             <div class="settings-events">

@@ -80,6 +80,7 @@ class App {
         this.quietFrom = document.getElementById("quietFrom");
         this.quietTo = document.getElementById("quietTo");
         this.notifyBoxes = document.querySelectorAll("[data-notify]");
+        this.notificationScope = document.getElementById("notificationScope");
         this.appVersion = document.getElementById("appVersion");
 
         this.langRuBtn = document.getElementById("langRu");
@@ -177,6 +178,8 @@ class App {
         this.notifyBoxes.forEach(box =>
             box.addEventListener("change", () => this.persist())
         );
+
+        this.notificationScope.addEventListener("change", () => this.persist());
 
         this.pollInterval.addEventListener("change", async () => {
 
@@ -628,6 +631,8 @@ class App {
             box.checked = events[box.dataset.notify] !== false;
         });
 
+        this.notificationScope.value = settings.notificationScope || "assigned";
+
         // Всё, что хранится отдельно для каждого профиля
         const profileId = settings.activeProfileId || "default";
 
@@ -688,7 +693,8 @@ class App {
             quietEnabled: this.quietEnabled.checked,
             quietFrom: this.quietFrom.value || "22:00",
             quietTo: this.quietTo.value || "08:00",
-            notifyEvents
+            notifyEvents,
+            notificationScope: this.notificationScope.value || "assigned"
 
         };
 
@@ -1322,6 +1328,25 @@ class App {
 
     }
 
+    shouldNotifyIssue(issue) {
+
+        const dashboard = this.lastDashboard;
+        if (!dashboard || !issue)
+            return false;
+
+        const scope = this.settings.notificationScope || "assigned";
+        const contains = list => (list || []).some(item => Number(item.id) === Number(issue.id));
+
+        switch (scope) {
+            case "assigned": return contains(dashboard.assigned);
+            case "authored": return contains(dashboard.authored);
+            case "watched": return contains(dashboard.watched);
+            case "all": return contains(dashboard.all);
+            default: return contains(dashboard.assigned);
+        }
+
+    }
+
     async processIssueChanges(changes) {
 
         if (!changes || changes.length === 0)
@@ -1330,6 +1355,11 @@ class App {
         const issue = changes[0].issue;
 
         if (!issue)
+            return;
+
+        // Историю синхронизируем по всем доступным задачам, но уведомляем
+        // только по выбранной пользователем категории.
+        if (!this.shouldNotifyIssue(issue))
             return;
 
         let journal = null;

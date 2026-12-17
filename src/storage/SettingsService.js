@@ -15,7 +15,8 @@ const PROFILE_KEYS = [
     "apiKey",
     "historyInitialized",
     "allowSelfSigned",
-    "proxyUrl"
+    "proxyUrl",
+    "notificationScope"
 ];
 
 const DEFAULT_NOTIFY_EVENTS = {
@@ -60,7 +61,8 @@ function emptyProfile(id, name) {
         apiKey: "",
         historyInitialized: false,
         allowSelfSigned: false,
-        proxyUrl: ""
+        proxyUrl: "",
+        notificationScope: "assigned"
     };
 
 }
