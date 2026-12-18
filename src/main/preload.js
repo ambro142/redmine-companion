@@ -95,6 +95,10 @@ contextBridge.exposeInMainWorld('api', {
         return ipcRenderer.invoke("app:setLoginItemSettings", options);
     },
 
+    getAppInfo(){
+        return ipcRenderer.invoke("app:info");
+    },
+
     getAppVersion(){
         return ipcRenderer.invoke("app:version");
     },

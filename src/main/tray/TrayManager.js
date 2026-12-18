@@ -54,8 +54,8 @@ class TrayManager {
 
         this.tray.setToolTip(
             this.statusText
-                ? "Redmine Companion\n" + this.statusText
-                : "Redmine Companion"
+                ? app.getName() + "\n" + this.statusText
+                : app.getName()
         );
 
     }

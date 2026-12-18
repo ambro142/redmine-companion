@@ -1923,3 +1923,12 @@ label.issue-field{
     }
 
 }
+
+.settings-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:24px}
+.settings-tabs .switch-btn{flex:1 1 auto;white-space:nowrap}
+.settings-events{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:12px}
+.settings-events .settings-checkbox{margin-top:0;height:auto;min-height:46px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--field);box-sizing:border-box;cursor:pointer;transition:border-color .15s, box-shadow .15s}
+.settings-events .settings-checkbox:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(37,99,235,.12)}
+.settings-events .settings-checkbox span{line-height:1.35}
+.kanban-board.kanban-empty{display:block}
+@media (prefers-color-scheme: dark){.settings-events .settings-checkbox{background:var(--field)}.settings-events .settings-checkbox:hover{box-shadow:0 2px 8px rgba(0,0,0,.35)}}

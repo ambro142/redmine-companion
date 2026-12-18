@@ -1,0 +1,29 @@
+appId: com.redmine.companion.legacy
+productName: Redmine Companion Legacy
+electronVersion: 22.3.27
+artifactName: redmine-companion-legacy-${version}.${ext}
+directories:
+  output: release
+files:
+  - src/**/*
+  - package.json
+publish:
+  provider: github
+  owner: ambro142
+  repo: redmine-companion
+  channel: legacy
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Redmine Companion Legacy

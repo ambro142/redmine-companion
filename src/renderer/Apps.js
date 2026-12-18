@@ -81,7 +81,18 @@ class App {
         this.quietTo = document.getElementById("quietTo");
         this.notifyBoxes = document.querySelectorAll("[data-notify]");
         this.notificationScope = document.getElementById("notificationScope");
+        this.projectNotificationModes = {};
+        this.projectNotificationModesBox = document.createElement("div");
+        this.projectNotificationModesBox.id = "projectNotificationModesBox";
+        this.projectNotificationModesBox.className = "project-notification-modes";
+        this.projectNotificationModesBox.innerHTML =
+            '<label class="settings-label">' + I18nService.t("settings.projectNotifications") + '</label>' +
+            '<div id="projectNotificationModesList"></div>';
+        this.notificationScope.closest(".settings-row").insertAdjacentElement("afterend", this.projectNotificationModesBox);
+
         this.appVersion = document.getElementById("appVersion");
+        this.settingsTabButtons = document.querySelectorAll(".settings-tab");
+        this.settingsSubpages = document.querySelectorAll(".settings-subpage");
 
         this.langRuBtn = document.getElementById("langRu");
         this.langEnBtn = document.getElementById("langEn");
@@ -180,6 +191,17 @@ class App {
         );
 
         this.notificationScope.addEventListener("change", () => this.persist());
+        this.projectNotificationModesBox.addEventListener("change", event => {
+            const select = event.target.closest("[data-project-notification-mode]");
+            if (!select) return;
+            const projectId = String(select.dataset.projectNotificationMode);
+            const modes = { ...(this.settings.projectNotificationModes || {}) };
+            if (select.value === "global") delete modes[projectId];
+            else modes[projectId] = select.value;
+            this.projectNotificationModes = modes;
+            this.persist();
+        });
+
 
         this.pollInterval.addEventListener("change", async () => {
 
@@ -207,6 +229,10 @@ class App {
 
         this.langRuBtn.addEventListener("click", () => this.setLanguage("ru"));
         this.langEnBtn.addEventListener("click", () => this.setLanguage("en"));
+        // Подвкладки настроек: Профиль / Синхронизация / Уведомления
+        this.settingsTabButtons.forEach(btn => {
+            btn.addEventListener("click", () => this.showSettingsTab(btn.dataset.settingsTab));
+        });
 
         this.issuesSearch.addEventListener("input", () => {
 
@@ -599,6 +625,19 @@ class App {
 
         this.appVersion.textContent = version;
 
+        // Legacy-сборка (Windows 7): показываем имя с пометкой Legacy
+        try {
+            const info = await window.api.getAppInfo();
+            if (info && info.legacy) {
+                document.title = info.name;
+                const titleEl = document.querySelector(".app-title");
+                if (titleEl) titleEl.textContent = info.name;
+                this.appVersion.textContent = version + " (legacy)";
+            }
+        } catch (ex) {
+            // старый главный процесс без app:info - не критично
+        }
+
         if (this.isConfigured()) {
             await this.sync();
             this.startAutoSync();
@@ -632,6 +671,7 @@ class App {
         });
 
         this.notificationScope.value = settings.notificationScope || "assigned";
+        this.projectNotificationModes = settings.projectNotificationModes || {};
 
         // Всё, что хранится отдельно для каждого профиля
         const profileId = settings.activeProfileId || "default";
@@ -694,7 +734,8 @@ class App {
             quietFrom: this.quietFrom.value || "22:00",
             quietTo: this.quietTo.value || "08:00",
             notifyEvents,
-            notificationScope: this.notificationScope.value || "assigned"
+            notificationScope: this.notificationScope.value || "assigned",
+            projectNotificationModes: { ...(this.projectNotificationModes || {}) }
 
         };
 
@@ -832,6 +873,39 @@ class App {
 
     }
 
+
+    renderProjectNotificationModes(projects) {
+        if (!this.projectNotificationModesBox) return;
+        const list = this.projectNotificationModesBox.querySelector("#projectNotificationModesList");
+        if (!list) return;
+        const modes = this.settings.projectNotificationModes || {};
+        this.projectNotificationModes = modes;
+        list.innerHTML = "";
+        (projects || []).forEach(project => {
+            const row = document.createElement("div");
+            row.className = "settings-row project-notification-row";
+            const label = document.createElement("span");
+            label.textContent = project.name;
+            const select = document.createElement("select");
+            select.dataset.projectNotificationMode = String(project.id);
+            const choices = [
+                ["global", I18nService.t("settings.projectNotificationsGlobal")],
+                ["off", I18nService.t("settings.projectNotificationsOff")]
+            ];
+            choices.forEach(([value, title]) => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = title;
+                select.appendChild(option);
+            });
+            select.value = modes[String(project.id)] === "off" ? "off" : "global";
+            row.append(label, select);
+            list.appendChild(row);
+        });
+        this.projectNotificationModesBox.hidden = !projects || projects.length === 0;
+    }
+
+
     syncFilterControls() {
 
         this.issuesProject.value = this.filters.projectId;
@@ -872,6 +946,8 @@ class App {
 
         fill(this.issuesProject, projects, "issues.allProjects", this.filters.projectId);
         fill(this.issuesTracker, trackers, "issues.allTrackers", this.filters.trackerId);
+        this.renderProjectNotificationModes(projects);
+
 
         const statuses = (dashboard.statuses || []).map(s => ({
             id: s.id,
@@ -1016,6 +1092,14 @@ class App {
             I18nService.t("status.trayOk", { n: open })
         );
 
+    }
+
+    showSettingsTab(name) {
+        this.settingsTabButtons.forEach(btn =>
+            btn.classList.toggle("active", btn.dataset.settingsTab === name));
+        this.settingsSubpages.forEach(page => {
+            page.hidden = page.dataset.settingsPanel !== name;
+        });
     }
 
     showPage(name) {
@@ -1167,6 +1251,8 @@ class App {
             filtered = filtered.filter(issue => String(issue.tracker?.id) === String(this.kanbanTrackerId));
 
         this.kanbanModeButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.mode === this.issueFilter));
+        const dragHint = document.querySelector(".kanban-hint");
+        if (dragHint) dragHint.hidden = filtered.length === 0;
         KanbanRenderer.render(this.kanbanBoard, {
             statuses: dashboard.statuses || [],
             issues: filtered
@@ -1333,6 +1419,10 @@ class App {
         const dashboard = this.lastDashboard;
         if (!dashboard || !issue)
             return false;
+        const projectId = issue.project && issue.project.id != null ? String(issue.project.id) : "";
+        const projectMode = (this.settings.projectNotificationModes || {})[projectId];
+        if (projectMode === "off") return false;
+
 
         const scope = this.settings.notificationScope || "assigned";
         const contains = list => (list || []).some(item => Number(item.id) === Number(issue.id));

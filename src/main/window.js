@@ -1,4 +1,4 @@
-const { BrowserWindow, shell } = require("electron");
+const { app, BrowserWindow, shell } = require("electron");
 const path = require("path");
 const TrayManager = require("./tray/TrayManager");
 const trayInstance = require("./tray/trayInstance");
@@ -18,7 +18,7 @@ function createWindow() {
 
         minHeight: 600,
 
-        title: "Redmine Companion",
+        title: app.getName(),
 
         icon: path.join(__dirname, "../assets/icon.png"),
 

@@ -1,7 +1,7 @@
 {
   "name": "redmine-companion",
   "productName": "Redmine Companion",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Desktop companion for Redmine",
   "main": "src/main/main.js",
   "author": "ambro142",
@@ -22,7 +22,9 @@
     "dist:win": "electron-builder --win",
     "dist:linux": "electron-builder --linux",
     "dist:mac": "electron-builder --mac",
-    "portable": "electron-builder --win portable --publish never"
+    "portable": "electron-builder --win portable --publish never",
+    "dist:win:legacy": "electron-builder --win --config electron-builder.legacy.yml --publish never",
+    "dist:win:all": "npm run dist:win && npm run dist:win:legacy"
   },
   "dependencies": {
     "axios": "^1.11.0",
@@ -37,7 +39,7 @@
   "build": {
     "appId": "com.redmine.companion",
     "productName": "Redmine Companion",
-    "artifactName": "${name}-${version}.${ext}",
+    "artifactName": "${name}-${version}-${os}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -56,6 +58,12 @@
       "target": [
         {
           "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
           "arch": [
             "x64"
           ]

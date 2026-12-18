@@ -41,3 +41,21 @@ npm run dist:mac     # dmg и zip
 ## Лицензия
 
 MIT
+
+
+---
+
+## Версия 2.0
+
+- Настройки: вкладки Профиль / Синхронизация / Уведомления.
+- Доска: нет задач по фильтрам - только сообщение, без колонок.
+
+## Windows 7 (legacy)
+
+Обычная сборка - Electron 45 (Windows 10/11). Legacy - Electron 22.3.27 (Windows 7 SP1/8/8.1).
+
+    npm install
+    npm run dist:win          # release/redmine-companion-2.0.0-win.zip
+    npm run dist:win:legacy   # release/redmine-companion-legacy-2.0.0.zip
+
+Или: npm run dist:win:all

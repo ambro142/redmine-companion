@@ -1,7 +1,9 @@
 const { app } = require("electron");
 const {Menu} = require("electron");
 // Должен совпадать с appId в package.json - иначе Windows не привяжет уведомления к приложению
-app.setAppUserModelId("com.redmine.companion")
+// Legacy-сборка (Windows 7) имеет собственные имя и id, чтобы жить рядом с обычной.
+const IS_LEGACY = app.getName().toLowerCase().includes("legacy");
+app.setAppUserModelId(IS_LEGACY ? "com.redmine.companion.legacy" : "com.redmine.companion")
 const { createWindow, showMainWindow } = require("./window");
 const { registerSettingsIpc, applyTheme } = require("./ipc/settings");
 const { registerRedmineIpc } = require("./ipc/redmine");
@@ -61,7 +63,8 @@ app.on("window-all-closed", () => {
 // Для portable-сборки оно не работает - нужен установщик NSIS / AppImage / dmg.
 function initAutoUpdate() {
 
-    if (!app.isPackaged)
+    // Legacy (Win7) не автообновляется: свежие версии собираются на новом Electron.
+    if (!app.isPackaged || IS_LEGACY)
         return;
 
     let autoUpdater;

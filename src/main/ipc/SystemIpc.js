@@ -18,6 +18,12 @@ function registerSystemIpc() {
         }
     );
 
+    ipcMain.handle("app:info", () => ({
+        name: app.getName(),
+        version: app.getVersion(),
+        legacy: app.getName().toLowerCase().includes("legacy")
+    }));
+
     ipcMain.handle("app:version", () => app.getVersion());
 
     // Подсказка у иконки в трее: сколько задач / есть ли ошибка.

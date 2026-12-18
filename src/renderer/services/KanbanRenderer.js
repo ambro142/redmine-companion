@@ -5,6 +5,16 @@ class KanbanRenderer {
         const issues = board.issues || [];
         container.innerHTML = "";
 
+        // Нет задач по выбранным фильтрам - скрываем доску целиком,
+        // остаётся только сообщение (пустые колонки не показываем).
+        if (!issues.length) {
+            container.className = "kanban-board kanban-empty";
+            container.textContent = I18nService.t(
+                statuses.length ? "kanban.noIssues" : "kanban.noData"
+            );
+            return;
+        }
+
         if (!statuses.length) {
             container.textContent = I18nService.t("kanban.noData");
             container.className = "kanban-board kanban-empty";
@@ -49,12 +59,7 @@ class KanbanRenderer {
             container.appendChild(column);
         });
 
-        if (!issues.length) {
-            const empty = document.createElement("div");
-            empty.className = "kanban-empty-overlay";
-            empty.textContent = I18nService.t("kanban.noIssues");
-            container.insertBefore(empty, container.firstChild);
-        }
+        
     }
 
     static createCard(issue) {

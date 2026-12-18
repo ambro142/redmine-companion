@@ -328,238 +328,101 @@
 
     <div id="settingsPage" class="page" hidden>
         <div class="settings-panel">
-
-            <label data-i18n="settings.profile">Профиль (сервер Redmine)</label>
-
-            <div class="profile-row">
-
-                <select id="profileSelect"></select>
-
-                <button id="profileNewBtn" type="button" class="icon-button"
-                        data-i18n-title="settings.profileNew" title="Новый профиль">
-                    <span class="ico ico-add" aria-hidden="true"></span>
-                </button>
-
-                <button id="profileRemoveBtn" type="button" class="icon-button"
-                        data-i18n-title="settings.profileRemove" title="Удалить профиль">
-                    <span class="ico ico-trash" aria-hidden="true"></span>
-                </button>
-
+            <div class="settings-tabs issues-switch">
+                <button type="button" class="switch-btn settings-tab active" data-settings-tab="profile" data-i18n="settings.tabProfile">Профиль</button>
+                <button type="button" class="switch-btn settings-tab" data-settings-tab="sync" data-i18n="settings.tabSync">Синхронизация</button>
+                <button type="button" class="switch-btn settings-tab" data-settings-tab="notifications" data-i18n="settings.tabNotifications">Уведомления</button>
             </div>
-
-            <label data-i18n="settings.profileName">Название профиля</label>
-
-            <input id="profileName" type="text" maxlength="60">
-
-            <label data-i18n="settings.serverUrl">Адрес Redmine</label>
-
-            <input
-                    id="serverUrl"
-                    type="text"
-                    placeholder="https://redmine.company.ru"
-                    data-i18n-placeholder="settings.serverUrlPlaceholder">
-
-            <label data-i18n="settings.apiKey">API Key</label>
-
-            <input
-                    id="apiKey"
-                    type="password"
-                    placeholder="Ваш API Key"
-                    data-i18n-placeholder="settings.apiKeyPlaceholder">
-
-            <label class="settings-checkbox">
-                <input type="checkbox" id="allowSelfSigned">
-                <span data-i18n="settings.allowSelfSigned">Доверять самоподписанному сертификату</span>
-            </label>
-
-            <label for="proxyUrl" data-i18n="settings.proxy">Прокси (необязательно)</label>
-
-            <input
-                    id="proxyUrl"
-                    type="text"
-                    placeholder="http://host:3128"
-                    data-i18n-placeholder="settings.proxyPlaceholder">
-
-            <div class="buttons">
-
-                <button id="saveBtn" class="primary-button" data-i18n="settings.save">
-                    Сохранить
-                </button>
-
-                <button id="testBtn" class="primary-button" data-i18n="settings.sync">
-                    Синхронизировать
-                </button>
-
-            </div>
-
-            <div class="settings-divider"></div>
-
-            <div class="settings-row">
-                <label for="pollInterval" data-i18n="settings.pollInterval">
-                Синхронизация
-                </label>
-
-                <select id="pollInterval">
-
-                    <option value="30" data-i18n="settings.interval30">
-                        30 секунд
-                    </option>
-
-                    <option value="60" data-i18n="settings.interval60">
-                        1 минута
-                    </option>
-
-                    <option value="120" data-i18n="settings.interval120">
-                        2 минуты
-                    </option>
-
-                    <option value="300" data-i18n="settings.interval300">
-                        5 минут
-                    </option>
-
-                    <option value="600" data-i18n="settings.interval600">
-                        10 минут
-                    </option>
-
-                </select>
-            </div>
-
-            <div class="settings-row">
-                <label for="maxIssues" data-i18n="settings.maxIssues">
-                Максимум задач в списке
-                </label>
-
-                <select id="maxIssues">
-                    <option value="200">200</option>
-                    <option value="500">500</option>
-                    <option value="1000">1000</option>
-                </select>
-            </div>
-
-            <div class="settings-row">
-                <label for="themeSelect" data-i18n="settings.theme">
-                Тема оформления
-                </label>
-
-                <select id="themeSelect">
-                    <option value="system" data-i18n="settings.themeSystem">Как в системе</option>
-                    <option value="light" data-i18n="settings.themeLight">Светлая</option>
-                    <option value="dark" data-i18n="settings.themeDark">Тёмная</option>
-                </select>
-            </div>
-
-            <label class="settings-checkbox">
-                <input type="checkbox" id="startWithWindows">
-                <span data-i18n="settings.startWithWindows">Запускать вместе с Windows</span>
-            </label>
-
-            <label class="settings-checkbox">
-                <input type="checkbox" id="startMinimized">
-                <span data-i18n="settings.startMinimized">Запускать свернутым</span>
-            </label>
-
-            <div class="settings-divider"></div>
-
-            <div class="settings-heading">
-                <span class="ico ico-bell-off" aria-hidden="true"></span>
-                <span data-i18n="settings.notifications">Уведомления</span>
-            </div>
-
-            <label class="settings-checkbox">
-                <input type="checkbox" id="dnd">
-                <span data-i18n="settings.dnd">Не беспокоить (без всплывающих окон)</span>
-            </label>
-
-            <div class="settings-quiet">
-
-                <label class="settings-checkbox">
-                    <input type="checkbox" id="quietEnabled">
-                    <span data-i18n="settings.quietHours">Тихие часы</span>
-                </label>
-
-                <span data-i18n="settings.quietFrom">с</span>
-                <input type="time" id="quietFrom">
-
-                <span data-i18n="settings.quietTo">до</span>
-                <input type="time" id="quietTo">
-
-            </div>
-
-            <label data-i18n="settings.notificationScopeLabel">По каким задачам присылать уведомления</label>
-
-            <div class="settings-row">
-                <select id="notificationScope">
-                    <option value="assigned" data-i18n="settings.notificationScopeAssigned">Только назначенные мне</option>
-                    <option value="authored" data-i18n="settings.notificationScopeAuthored">Созданные мной</option>
-                    <option value="watched" data-i18n="settings.notificationScopeWatched">Наблюдаемые мной</option>
-                    <option value="all" data-i18n="settings.notificationScopeAll">Все задачи проекта</option>
-                </select>
-            </div>
-
-            <label data-i18n="settings.events">О чём уведомлять</label>
-
-            <div class="settings-events">
-
-                <label class="settings-checkbox">
-                    <input type="checkbox" data-notify="new">
-                    <span data-i18n="settings.eventNew">Новые задачи</span>
-                </label>
-
-                <label class="settings-checkbox">
-                    <input type="checkbox" data-notify="comment">
-                    <span data-i18n="settings.eventComment">Комментарии</span>
-                </label>
-
-                <label class="settings-checkbox">
-                    <input type="checkbox" data-notify="status">
-                    <span data-i18n="settings.eventStatus">Смена статуса</span>
-                </label>
-
-                <label class="settings-checkbox">
-                    <input type="checkbox" data-notify="assigned">
-                    <span data-i18n="settings.eventAssigned">Смена исполнителя</span>
-                </label>
-
-                <label class="settings-checkbox">
-                    <input type="checkbox" data-notify="priority">
-                    <span data-i18n="settings.eventPriority">Смена приоритета</span>
-                </label>
-
-                <label class="settings-checkbox">
-                    <input type="checkbox" data-notify="due">
-                    <span data-i18n="settings.eventDue">Смена срока</span>
-                </label>
-
-            </div>
-
-            <div class="settings-divider"></div>
-
-            <div id="statusCard" class="status-card">
-
-                <div class="status-avatar">
-
-                    <span class="icon ico ico-person" aria-hidden="true"></span>
-
+            <div class="settings-subpage" data-settings-panel="profile">
+                <label data-i18n="settings.profile">Профиль (сервер Redmine)</label>
+                <div class="profile-row">
+                    <select id="profileSelect"></select>
+                    <button id="profileNewBtn" type="button" class="icon-button" data-i18n-title="settings.profileNew" title="Новый профиль"><span class="ico ico-add" aria-hidden="true"></span></button>
+                    <button id="profileRemoveBtn" type="button" class="icon-button" data-i18n-title="settings.profileRemove" title="Удалить профиль"><span class="ico ico-trash" aria-hidden="true"></span></button>
                 </div>
-
-                <div class="status-content">
-
-                    <div id="statusUserName" class="status-user-name">
-                        —
-                    </div>
-
-                    <div id="statusUserInfo" class="status-user-info" data-i18n="common.noData">
-                        Нет данных
+                <label data-i18n="settings.profileName">Название профиля</label>
+                <input id="profileName" type="text" maxlength="60">
+                <label data-i18n="settings.serverUrl">Адрес Redmine</label>
+                <input id="serverUrl" type="text" placeholder="https://redmine.company.ru" data-i18n-placeholder="settings.serverUrlPlaceholder">
+                <label data-i18n="settings.apiKey">API Key</label>
+                <input id="apiKey" type="password" placeholder="Ваш API Key" data-i18n-placeholder="settings.apiKeyPlaceholder">
+                <label class="settings-checkbox"><input type="checkbox" id="allowSelfSigned"><span data-i18n="settings.allowSelfSigned">Доверять самоподписанному сертификату</span></label>
+                <label for="proxyUrl" data-i18n="settings.proxy">Прокси (необязательно)</label>
+                <input id="proxyUrl" type="text" placeholder="http://host:3128" data-i18n-placeholder="settings.proxyPlaceholder">
+                <div class="buttons">
+                    <button id="saveBtn" class="primary-button" data-i18n="settings.save">Сохранить</button>
+                    <button id="testBtn" class="primary-button" data-i18n="settings.sync">Синхронизировать</button>
+                </div>
+                <div class="settings-divider"></div>
+                <div class="settings-heading"><span class="ico ico-person" aria-hidden="true"></span><span data-i18n="settings.connectionSection">Подключение</span></div>
+                <div id="statusCard" class="status-card">
+                    <div class="status-avatar"><span class="icon ico ico-person" aria-hidden="true"></span></div>
+                    <div class="status-content">
+                        <div id="statusUserName" class="status-user-name">—</div>
+                        <div id="statusUserInfo" class="status-user-info" data-i18n="common.noData">Нет данных</div>
                     </div>
                 </div>
+                <div class="settings-version"><span data-i18n="settings.version">Версия</span><span id="appVersion"></span></div>
             </div>
-
-            <div class="settings-version">
-                <span data-i18n="settings.version">Версия</span>
-                <span id="appVersion"></span>
+            <div class="settings-subpage" data-settings-panel="sync" hidden>
+                <div class="settings-heading"><span class="ico ico-sync" aria-hidden="true"></span><span data-i18n="settings.tabSync">Синхронизация</span></div>
+                <div class="settings-row">
+                    <label for="pollInterval" data-i18n="settings.pollInterval">Синхронизация</label>
+                    <select id="pollInterval">
+                        <option value="30" data-i18n="settings.interval30">30 секунд</option>
+                        <option value="60" data-i18n="settings.interval60">1 минута</option>
+                        <option value="120" data-i18n="settings.interval120">2 минуты</option>
+                        <option value="300" data-i18n="settings.interval300">5 минут</option>
+                        <option value="600" data-i18n="settings.interval600">10 минут</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label for="maxIssues" data-i18n="settings.maxIssues">Максимум задач в списке</label>
+                    <select id="maxIssues"><option value="200">200</option><option value="500">500</option><option value="1000">1000</option></select>
+                </div>
+                <div class="settings-divider"></div>
+                <div class="settings-heading"><span class="ico ico-settings" aria-hidden="true"></span><span data-i18n="settings.appSection">Приложение</span></div>
+                <div class="settings-row">
+                    <label for="themeSelect" data-i18n="settings.theme">Тема оформления</label>
+                    <select id="themeSelect">
+                        <option value="system" data-i18n="settings.themeSystem">Как в системе</option>
+                        <option value="light" data-i18n="settings.themeLight">Светлая</option>
+                        <option value="dark" data-i18n="settings.themeDark">Тёмная</option>
+                    </select>
+                </div>
+                <label class="settings-checkbox"><input type="checkbox" id="startWithWindows"><span data-i18n="settings.startWithWindows">Запускать вместе с Windows</span></label>
+                <label class="settings-checkbox"><input type="checkbox" id="startMinimized"><span data-i18n="settings.startMinimized">Запускать свернутым</span></label>
+            </div>
+            <div class="settings-subpage" data-settings-panel="notifications" hidden>
+                <div class="settings-heading"><span class="ico ico-bell-off" aria-hidden="true"></span><span data-i18n="settings.notifications">Уведомления</span></div>
+                <label class="settings-checkbox"><input type="checkbox" id="dnd"><span data-i18n="settings.dnd">Не беспокоить (без всплывающих окон)</span></label>
+                <div class="settings-quiet">
+                    <label class="settings-checkbox"><input type="checkbox" id="quietEnabled"><span data-i18n="settings.quietHours">Тихие часы</span></label>
+                    <span data-i18n="settings.quietFrom">с</span><input type="time" id="quietFrom">
+                    <span data-i18n="settings.quietTo">до</span><input type="time" id="quietTo">
+                </div>
+                <div class="settings-divider"></div>
+                <label data-i18n="settings.notificationScopeLabel">По каким задачам присылать уведомления</label>
+                <div class="settings-row">
+                    <select id="notificationScope">
+                        <option value="assigned" data-i18n="settings.notificationScopeAssigned">Только назначенные мне</option>
+                        <option value="authored" data-i18n="settings.notificationScopeAuthored">Созданные мной</option>
+                        <option value="watched" data-i18n="settings.notificationScopeWatched">Наблюдаемые мной</option>
+                        <option value="all" data-i18n="settings.notificationScopeAll">Все задачи проекта</option>
+                    </select>
+                </div>
+                <label data-i18n="settings.events">О чём уведомлять</label>
+                <div class="settings-events">
+                    <label class="settings-checkbox"><input type="checkbox" data-notify="new"><span data-i18n="settings.eventNew">Новые задачи</span></label>
+                    <label class="settings-checkbox"><input type="checkbox" data-notify="comment"><span data-i18n="settings.eventComment">Комментарии</span></label>
+                    <label class="settings-checkbox"><input type="checkbox" data-notify="status"><span data-i18n="settings.eventStatus">Смена статуса</span></label>
+                    <label class="settings-checkbox"><input type="checkbox" data-notify="assigned"><span data-i18n="settings.eventAssigned">Смена исполнителя</span></label>
+                    <label class="settings-checkbox"><input type="checkbox" data-notify="priority"><span data-i18n="settings.eventPriority">Смена приоритета</span></label>
+                    <label class="settings-checkbox"><input type="checkbox" data-notify="due"><span data-i18n="settings.eventDue">Смена срока</span></label>
+                </div>
             </div>
         </div>
-    </div>  
+    </div>
 </div>
 
 <script src="../locales/ru.js"></script>

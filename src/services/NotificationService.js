@@ -2,6 +2,7 @@ const { Notification } = require("electron");
 const path = require("path");
 const settings = require("../storage/SettingsService");
 const { isQuietNow } = require("../utils/QuietHours");
+const trayInstance = require("../main/tray/trayInstance");
 
 const APP_ICON = path.join(__dirname, "../assets/icon.png");
 
@@ -13,10 +14,7 @@ class NotificationService {
     // Возвращает true, если уведомление показано.
     static show(title, body, issueId = null) {
 
-        if (!Notification.isSupported()) {
-            console.log("Notifications are not supported");
-            return false;
-        }
+        
 
         // Тихие часы / "Не беспокоить": запись в журнал остаётся, звука и всплывашки нет.
         if (isQuietNow({
@@ -26,6 +24,17 @@ class NotificationService {
             quietTo: settings.get("quietTo")
         }))
             return false;
+
+        // Windows 7 (legacy): системных тостов нет - показываем "шарик" у трея.
+        if (!Notification.isSupported()) {
+            const tray = trayInstance.get() && trayInstance.get().tray;
+            if (process.platform === "win32" && tray) {
+                tray.displayBalloon({ title, content: body });
+                return true;
+            }
+            console.log("Notifications are not supported");
+            return false;
+        }
 
         const notification = new Notification({
 
