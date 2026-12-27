@@ -123,7 +123,6 @@
         "settings.profileRemove": "Delete profile",
         "settings.profileRemoveConfirm": "Delete profile \"{name}\"?",
         "settings.profileDefaultName": "Redmine {n}",
-        "settings.allowSelfSigned": "Trust self-signed certificate",
         "settings.proxy": "Proxy (optional)",
         "settings.proxyPlaceholder": "http://host:3128",
         "settings.maxIssues": "Maximum issues in lists",

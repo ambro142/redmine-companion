@@ -8,8 +8,6 @@ function createClient() {
         settings.get("serverUrl"),
         settings.get("apiKey"),
         {
-            allowSelfSigned: !!settings.get("allowSelfSigned"),
-            proxyUrl: settings.get("proxyUrl") || "",
             maxIssues: settings.get("maxIssues")
         }
     );

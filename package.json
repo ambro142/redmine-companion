@@ -1,7 +1,7 @@
 {
   "name": "redmine-companion",
   "productName": "Redmine Companion",
-  "version": "2.0.0",
+  "version": "3.2.0",
   "description": "Desktop companion for Redmine",
   "main": "src/main/main.js",
   "author": "ambro142",
@@ -19,7 +19,7 @@
     "test": "node --test",
     "icons": "node scripts/build-icons.js",
     "dist": "electron-builder",
-    "dist:win": "electron-builder --win",
+    "dist:win": "electron-builder --win --publish never",
     "dist:linux": "electron-builder --linux",
     "dist:mac": "electron-builder --mac",
     "portable": "electron-builder --win portable --publish never",
@@ -29,8 +29,7 @@
   "dependencies": {
     "axios": "^1.11.0",
     "dayjs": "^1.11.13",
-    "electron-store": "^8.2.0",
-    "electron-updater": "^6.8.11"
+    "electron-store": "^8.2.0"
   },
   "devDependencies": {
     "electron": "^45.0.0",

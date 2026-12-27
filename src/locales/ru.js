@@ -123,7 +123,6 @@
         "settings.profileRemove": "Удалить профиль",
         "settings.profileRemoveConfirm": "Удалить профиль «{name}»?",
         "settings.profileDefaultName": "Redmine {n}",
-        "settings.allowSelfSigned": "Доверять самоподписанному сертификату",
         "settings.proxy": "Прокси (необязательно)",
         "settings.proxyPlaceholder": "http://host:3128",
         "settings.maxIssues": "Максимум задач в списке",

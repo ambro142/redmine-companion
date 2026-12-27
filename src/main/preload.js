@@ -1,124 +1,38 @@
-const { contextBridge, ipcRenderer } = require('electron');
-
-// Подписка, которая возвращает функцию отписки (чтобы слушатели не копились).
-function subscribe(channel, callback) {
-
-    const handler = (_event, ...args) => callback(...args);
-
-    ipcRenderer.on(channel, handler);
-
-    return () => ipcRenderer.removeListener(channel, handler);
-
-}
-
-contextBridge.exposeInMainWorld('api', {
-
-    saveSettings(data) {
-        return ipcRenderer.invoke('settings:save', data);
-    },
-
-    loadSettings() {
-        return ipcRenderer.invoke('settings:load');
-    },
-
-    // Профили (несколько серверов Redmine)
-    addProfile(name) {
-        return ipcRenderer.invoke('profiles:add', name);
-    },
-
-    switchProfile(id) {
-        return ipcRenderer.invoke('profiles:switch', id);
-    },
-
-    renameProfile(id, name) {
-        return ipcRenderer.invoke('profiles:rename', id, name);
-    },
-
-    removeProfile(id) {
-        return ipcRenderer.invoke('profiles:remove', id);
-    },
-
-    testConnection() {
-         return ipcRenderer.invoke("redmine:test");
-    },
-
-    serverInfo() {
-       return ipcRenderer.invoke("redmine:info");
-    },
-
-    loadDashboard(){
-        return ipcRenderer.invoke("dashboard:load");
-    },
-
-    openIssue(id){
-        return ipcRenderer.invoke("browser:issue", id);
-    },
-
-    showNotification(title, body, issueId){
-        return ipcRenderer.invoke("notification:show", title, body, issueId);
-    },
-
-    loadIssue(issueId){
-        return ipcRenderer.invoke("issue:details", issueId);
-    },
-
-    getHistory(issueId){
-        return ipcRenderer.invoke("history:get", issueId);
-    },
-
-    saveHistory(issueId,data){
-        return ipcRenderer.invoke("history:set", issueId, data);
-    },
-
-    updateIssueStatus(issueId, statusId){
-        return ipcRenderer.invoke("issue:updateStatus", issueId, statusId);
-    },
-
-    // fields: status_id, priority_id, assigned_to_id, due_date, done_ratio
-    updateIssue(issueId, fields){
-        return ipcRenderer.invoke("issue:update", issueId, fields);
-    },
-
-    addIssueComment(issueId, notes){
-        return ipcRenderer.invoke("issue:comment", issueId, notes);
-    },
-
-    getTimeActivities(){
-        return ipcRenderer.invoke("issue:activities");
-    },
-
-    logTime(issueId, payload){
-        return ipcRenderer.invoke("issue:logTime", issueId, payload);
-    },
-
-    setLoginItemSettings(options){
-        return ipcRenderer.invoke("app:setLoginItemSettings", options);
-    },
-
-    getAppInfo(){
-        return ipcRenderer.invoke("app:info");
-    },
-
-    getAppVersion(){
-        return ipcRenderer.invoke("app:version");
-    },
-
-    setTrayStatus(text){
-        return ipcRenderer.invoke("tray:status", text);
-    },
-
-    onTraySync(callback){
-        return subscribe("tray:sync", callback);
-    },
-
-    // Клик по системному уведомлению: окно просит открыть карточку задачи
-    onNotificationOpen(callback){
-        return subscribe("notification:open", callback);
-    },
-
-    // Настройка изменена снаружи (например, "Не беспокоить" из меню трея)
-    onSettingsChanged(callback){
-        return subscribe("settings:changed", callback);
-    }
-
+const { contextBridge, ipcRenderer } = require("electron");
+const call = (c, a, b) => ipcRenderer.invoke(c, a, b).then(r => {
+  if (r && r.ok) return r.data;
+  throw new Error("RC:" + ((r && r.error) || "UNKNOWN"));
+});
+contextBridge.exposeInMainWorld("api", {
+  appInfo: () => call("app:info"),
+  checkServerUpdate: () => call("updates:check"),
+  installServerUpdate: () => call("updates:install"),
+  openUpdateRelease: () => call("updates:openRelease"),
+  connGet: () => call("conn:get"),
+  connSet: o => call("conn:set", o),
+  profiles: () => call("profiles:list"),
+  profileSwitch: id => call("profiles:switch", id),
+  profileAdd: n => call("profiles:add", n),
+  profileRename: (id, n) => call("profiles:rename", id, n),
+  profileRemove: id => call("profiles:remove", id),
+  uiGet: () => call("ui:get"),
+  uiSet: o => call("ui:set", o),
+  me: () => call("me"),
+  dash: () => call("dash"),
+  dashSince: s => call("dash:since", s),
+  issue: id => call("issue", id),
+  createIssue: f => call("issue:create", f),
+  updateIssue: (id, f) => call("issue:update", id, f),
+  comment: (id, t) => call("comment", id, t),
+  projects: () => call("projects:list"),
+  projectTrackers: pid => call("project:trackers", pid),
+  timeActivities: pid => call("time:activities", pid),
+  logTime: p => call("time:log", p),
+  members: pid => call("members", pid),
+  permCheck: (projectId, issueId) => call("perm:check", { projectId, issueId }),
+  notifyCheck: (issues, meId) => call("notify:check", { issues, meId }),
+  notifyShow: o => call("notify:show", o),
+  open: url => call("open", url),
+  trayStatus: t => call("tray:status", t),
+  autostart: v => call("autostart", v)
 });

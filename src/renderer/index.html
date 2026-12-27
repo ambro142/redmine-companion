@@ -1,452 +1,243 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
-    <meta name="color-scheme" content="light dark">
-    <title>Redmine Companion</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="kanban.css">
-    <link rel="stylesheet" href="icons.css">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Redmine Companion</title>
+<link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
+<div id="boot" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF4D2E"/><stop offset=".55" stop-color="#FF6B35"/><stop offset="1" stop-color="#FFB224"/></linearGradient>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#FFD9C2"/></linearGradient></defs>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></symbol>
+<symbol id="i-cols" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="5" height="15" rx="1.5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+<symbol id="i-sl" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10"/><path d="M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path fill="url(#fg)" stroke="none" d="M12 2c.6 3.2-1.8 4.9-2.9 6.6C8 10.3 7 11.8 7 13.7A5.3 5.3 0 0 0 12.3 19c3-.1 5-2.4 4.9-5.3-.1-2.4-1.5-3.9-2.6-5.1-.4 1-1 1.7-1.9 2.2.3-2.9-.1-6-.7-8.8z"/><path fill="#FFD9A0" stroke="none" d="M12.2 19c-1.7-.2-2.8-1.5-2.7-3 .1-1.2 1-2 1.7-2.9.6 1 2.4 1.5 2.6 3.2.1 1.4-.6 2.5-1.6 2.7z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-srv" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path fill="url(#lg)" stroke="none" d="M3 7h18l-2.2 9.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L3 7z"/><circle cx="8.5" cy="20" r="1.7" fill="#fff" stroke="none"/><circle cx="15.5" cy="20" r="1.7" fill="#fff" stroke="none"/><path d="M8 7l2-4h4l2 4" stroke="#fff" stroke-width="1.6" fill="none"/></symbol>
+</svg>
+<div class="bg"></div><div class="grain"></div>
 
-<div class="container">
+<header class="hd">
+  <div class="br"><div class="lg"><svg viewBox="0 0 24 24" width="24" height="24"><use href="#i-cart"/></svg></div>
+  <h1>Redmine Companion<span class="ver" id="verChip">3.2.0</span></h1></div>
+  <div class="hs"><span class="dot" id="connDot"></span><span class="x" id="connText">—</span></div>
+  <button class="sb" id="syncBox"><svg class="ic"><use href="#i-sync"/></svg><span id="syncTime">—</span><span class="dc" id="deltaChip" hidden>Δ 0</span></button>
+  <button class="ib red" id="rmLink" title="Redmine"><svg class="ic"><use href="#i-ext"/></svg></button>
+  <button class="btn p" id="newBtn"><svg class="ic"><use href="#i-plus"/></svg><span class="lbl" data-i="new">Новая задача</span><kbd>N</kbd></button>
+</header>
 
-    <header class="app-header">
+<nav class="nv" id="tabs">
+  <button class="tb on" data-page="overview"><svg class="ic"><use href="#i-grid"/></svg><span data-i="n1">Обзор</span></button>
+  <button class="tb" data-page="issues"><svg class="ic"><use href="#i-list"/></svg><span data-i="n2">Мои задачи</span><span class="bd" id="tabI">0</span></button>
+  <button class="tb" data-page="kanban"><svg class="ic"><use href="#i-cols"/></svg><span data-i="n3">Доска</span></button>
+  <button class="tb" data-page="journal"><svg class="ic"><use href="#i-book"/></svg><span data-i="n4">Журнал</span><span class="bd" id="tabJ">0</span></button>
+  <button class="tb" data-page="settings"><svg class="ic"><use href="#i-sl"/></svg><span data-i="n5">Настройки</span></button>
+</nav>
 
-        <div class="header-left">
+<main class="mn">
+<section id="p-overview" class="pg">
+  <p class="sub" data-i="osub">Сводка.</p>
+  <div class="stats">
+    <div class="st" style="--sc:var(--red)"><div class="gl"></div><svg class="ic"><use href="#i-user"/></svg><div class="l" data-i="s1">Назначено мне</div><div class="v" id="sA">0</div></div>
+    <div class="st" style="--sc:var(--teal)"><div class="gl"></div><svg class="ic"><use href="#i-flag"/></svg><div class="l" data-i="s2">Создано мной</div><div class="v" id="sB">0</div></div>
+    <div class="st" style="--sc:var(--violet)"><div class="gl"></div><svg class="ic"><use href="#i-eye"/></svg><div class="l" data-i="s3">Под наблюдением</div><div class="v" id="sC">0</div></div>
+    <div class="st" style="--sc:var(--blue)"><div class="gl"></div><svg class="ic"><use href="#i-list"/></svg><div class="l" data-i="s4">Всего активных</div><div class="v" id="sD">0</div></div>
+  </div>
+  <div class="ov">
+    <div class="pn"><h3><svg class="ic"><use href="#i-flame"/></svg><span data-i="odl">Дедлайны</span></h3>
+      <p class="ph" data-i="odlh">Просроченные и ближайшие 3 дня.</p><div id="dlList"></div></div>
+    <div class="pn"><h3><svg class="ic" style="color:var(--blT)"><use href="#i-zap"/></svg><span data-i="oac">Последняя активность</span><button class="more" id="goJournal" data-i="oall">Весь журнал →</button></h3>
+      <p class="ph" data-i="oach">Что изменилось.</p><div id="actList"></div></div>
+  </div>
+</section>
 
-            <div class="app-logo">
-                <img src="../assets/icon.png" alt="Logo">
-            </div>
+<section id="p-issues" class="pg" hidden>
+  <div class="issue-tools">
+    <button class="btn g sm issue-tool-btn" id="toggleSearch" aria-expanded="false"><svg class="ic"><use href="#i-search"/></svg><span data-i="issueSearch">Поиск</span></button>
+    <button class="btn g sm issue-tool-btn" id="toggleFilters" aria-expanded="false"><svg class="ic"><use href="#i-sl"/></svg><span data-i="issueFilters">Фильтры</span></button>
+  </div>
+  <div class="tool issue-search-panel" id="searchPanel" hidden>
+    <div class="se"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="text" data-p="q" placeholder="Поиск…"><kbd>/</kbd></div>
+  </div>
+  <div class="tool issue-filter-panel" id="filterPanel" hidden>
+    <select id="fP"></select><select id="fT"></select><select id="fS"></select>
+    <select id="fSort"><option value="updated" data-i="u1">По обновлению</option><option value="priority" data-i="u2">По приоритету</option><option value="due" data-i="u3">По сроку</option><option value="id" data-i="u4">По номеру</option></select>
+    <button class="btn g sm" id="fReset"><svg class="ic"><use href="#i-undo"/></svg><span data-i="reset">Сбросить</span></button>
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-view="all" data-i="v1">Все</button>
+    <button class="chip" data-view="fire"><svg class="ic"><use href="#i-flame"/></svg><span data-i="v2">Горящие</span></button>
+    <button class="chip" data-view="over" data-i="v3">Просроченные</button>
+    <button class="chip" data-view="week" data-i="v4">Срок на неделе</button>
+    <button class="chip" data-view="closed" data-i="v5">Закрытые задачи</button>
+  </div>
+  <div class="sec" id="secA" style="--sc:var(--red)"><div class="sh"><span class="t"><svg class="ic"><use href="#i-user"/></svg><span data-i="g1">Назначены мне</span></span><span class="r"><span class="cnt" id="cntA">0</span><svg class="ic chev"><use href="#i-chev"/></svg></span></div><div class="cards" id="listA"></div></div>
+  <div class="sec closed" id="secB" style="--sc:var(--teal)"><div class="sh"><span class="t"><svg class="ic"><use href="#i-flag"/></svg><span data-i="g2">Созданы мной</span></span><span class="r"><span class="cnt" id="cntB">0</span><svg class="ic chev"><use href="#i-chev"/></svg></span></div><div class="cards" id="listB"></div></div>
+  <div class="sec closed" id="secC" style="--sc:var(--violet)"><div class="sh"><span class="t"><svg class="ic"><use href="#i-eye"/></svg><span data-i="g3">Под наблюдением</span></span><span class="r"><span class="cnt" id="cntC">0</span><svg class="ic chev"><use href="#i-chev"/></svg></span></div><div class="cards" id="listC"></div></div>
+  <div class="empty" id="issEmpty" hidden><svg class="ic"><use href="#i-inbox"/></svg><h4 data-i="eT">Ничего не найдено</h4><p data-i="eD">Измените фильтры или запрос.</p><div class="row"><button class="btn g sm" id="issReset2" data-i="reset">Сбросить</button></div></div>
+</section>
 
-         <div class="header-info">
+<section id="p-kanban" class="pg" hidden>
+  <div class="tool">
+    <div class="seg" id="kSrc"><button class="on" data-src="assigned" data-i="g1">Назначены мне</button><button data-src="authored" data-i="g2">Созданы мной</button><button data-src="watched" data-i="g3">Под наблюдением</button></div>
+    <div class="seg" id="kMode"><button class="on" data-mode="active" data-i="ka">Активные</button><button data-mode="all" data-i="v1">Все</button></div>
+    <select id="kP"></select><select id="kT"></select>
+    <button class="btn p sm" id="kNew"><svg class="ic"><use href="#i-plus"/></svg><span data-i="new">Новая задача</span></button>
+  </div>
+  <p class="sub" id="kHint" data-i="khint">Перетаскивайте карточки между колонками, чтобы менять статус.</p>
+  <div class="board" id="board"></div>
+  <div class="empty" id="kEmpty" hidden><svg class="ic"><use href="#i-inbox"/></svg><h4 data-i="keT">По выбранным фильтрам задач нет</h4><p data-i="keD">Доска скрыта.</p><div class="row"><button class="btn g sm" id="kReset" data-i="reset">Сбросить</button><button class="btn p sm" id="kNew2"><svg class="ic"><use href="#i-plus"/></svg><span data-i="new">Новая задача</span></button></div></div>
+</section>
 
-                <div class="app-title">
-                Redmine Companion
-                </div>
-            </div>
+<section id="p-journal" class="pg" hidden>
+  <div class="pt"><svg class="ic"><use href="#i-book"/></svg><span data-i="n4">Журнал</span><span style="flex:1"></span>
+    <button class="btn g sm" id="jExp"><svg class="ic"><use href="#i-dl"/></svg><span data-i="jx">Экспорт CSV</span></button>
+    <button class="btn d sm" id="jClr"><svg class="ic"><use href="#i-trash"/></svg><span data-i="jc">Очистить</span></button></div>
+  <p class="sub" data-i="jsub">История событий. Клик открывает задачу.</p>
+  <div id="jList"></div>
+  <div class="empty" id="jEmpty" hidden><svg class="ic"><use href="#i-book"/></svg><h4 data-i="jeT">Журнал пуст</h4><p data-i="jeD">События появятся здесь.</p></div>
+</section>
 
-        </div>
-
-        <div class="header-lang issues-switch">
-            <button id="langRu" class="switch-btn active" data-lang="ru">
-                RU
-            </button>
-            <button id="langEn" class="switch-btn" data-lang="en">
-                EN
-            </button>
-        </div>
-
-        <div class="header-status">
-
-            <div id="statusTitle" class="status-title">
-                -
-            </div>
-
-            <div id="statusSync" class="status-sync">
-                <span data-i18n="header.lastSync">Последняя синхронизация:</span> —
-            </div>
-
-        </div>
-
-    </header>
-
-    <nav class="tabs">
-
-        <button class="tab active" data-page="overview" data-i18n="tabs.overview">
-            Обзор
-        </button>
-
-        <button class="tab" data-page="issues" data-i18n="tabs.issues">
-            Мои задачи
-        </button>
-
-        <button class="tab" data-page="kanban" data-i18n="tabs.board">
-            Доска
-        </button>
-
-        <button class="tab" data-page="journal" data-i18n="tabs.journal">
-            Журнал
-        </button>
-
-        <button class="tab" data-page="settings" data-i18n="tabs.settings">
-            Настройки
-        </button>
-
-    </nav>
-
-    <!-- =================== ОБЗОР =================== -->
-
-    <div id="overviewPage" class="page">
-        
-        <div id="dashboard" class="dashboard">
-
-            <div class="dashboard-card">
-
-                <div class="dashboard-icon">
-                    <span class="icon ico ico-person" aria-hidden="true"></span>
-                </div>
-
-                <div class="dashboard-name" data-i18n="dashboard.assigned">
-                    Назначено
-                </div>
-
-                <div id="assignedCount"
-                    class="dashboard-value">
-                    0
-                </div>
-
-            </div>
-
-            <div class="dashboard-card">
-
-                <div class="dashboard-icon">
-                    <span class="icon ico ico-edit" aria-hidden="true"></span>
-                </div>
-
-                <div class="dashboard-name" data-i18n="dashboard.authored">
-                    Создано
-                </div>
-
-                <div id="authoredCount"
-                    class="dashboard-value">
-                    0
-                </div>
-
-            </div>
-
-            <div class="dashboard-card">
-
-                <div class="dashboard-icon">
-                    <span class="icon ico ico-eye" aria-hidden="true"></span>
-                </div>
-
-                <div class="dashboard-name" data-i18n="dashboard.watched">
-                    Под наблюдением
-                </div>
-
-                <div id="watchedCount"
-                    class="dashboard-value">
-                    0
-                </div>
-
-            </div>
-
-            <div class="dashboard-card">
-
-                <div class="dashboard-icon">
-                    <span class="icon ico ico-book" aria-hidden="true"></span>
-                </div>
-
-                <div class="dashboard-name" data-i18n="dashboard.total">
-                    Всего
-                </div>
-
-                <div id="allCount"
-                    class="dashboard-value">
-                    0
-                </div>
-
-            </div>
-
-        </div>
-
+<section id="p-settings" class="pg" hidden>
+  <div class="stabs" id="stabs">
+    <button class="on" data-stab="profile"><svg class="ic"><use href="#i-user"/></svg><span data-i="t1">Профиль</span></button>
+    <button data-stab="sync"><svg class="ic"><use href="#i-sync"/></svg><span data-i="t2">Синхронизация</span></button>
+    <button data-stab="notify"><svg class="ic"><use href="#i-bell"/></svg><span data-i="t3">Уведомления</span></button>
+  </div>
+  <div class="spn" id="s-profile">
+    <div class="fld"><label data-i="pl">Профиль (сервер Redmine)</label><div class="frow"><select id="pSel" style="flex:1;max-width:none;height:42px"></select>
+      <button class="ib" id="pNew"><svg class="ic"><use href="#i-plus"/></svg></button><button class="ib" id="pDel"><svg class="ic"><use href="#i-trash"/></svg></button></div></div>
+    <div class="fld"><label data-i="pn">Название профиля</label><input type="text" id="pName" maxlength="60"></div>
+    <div class="fld"><label data-i="pu">Адрес Redmine</label><input type="text" id="pUrl" placeholder="https://redmine.company.ru"></div>
+    <div class="fld"><label data-i="pk">API-ключ</label><div class="frow"><input type="password" id="pKey" style="flex:1"><button class="ib" id="pEye"><svg class="ic"><use href="#i-eye"/></svg></button></div></div>
+    <div class="frow" style="margin:18px 0"><button class="btn p" id="pSave"><svg class="ic"><use href="#i-check"/></svg><span data-i="save">Сохранить</span></button>
+      <button class="btn g" id="pSync"><svg class="ic"><use href="#i-sync"/></svg><span data-i="syncnow">Синхронизировать</span></button></div>
+    <div class="dv"></div>
+    <div class="shd"><svg class="ic"><use href="#i-srv"/></svg><span data-i="conn">Подключение</span></div>
+    <div class="conn"><span class="av" id="cAv" style="background:var(--gr)">—</span><div><div class="n" id="cName">—</div><div class="i" id="cInfo">—</div></div><span class="ok"><span class="dot"></span><span id="cState">—</span></span></div>
+    <div class="vl"><span data-i="ver">Версия</span>: <b id="cVer">3.2.0</b></div>
+  </div>
+  <div class="spn" id="s-sync" hidden>
+    <div class="shd"><svg class="ic"><use href="#i-sync"/></svg><span data-i="t2">Синхронизация</span></div>
+    <p class="sub" data-i="sd">Запрашиваются только изменения с прошлой синхронизации.</p>
+    <div class="srow"><div><div class="l" data-i="si">Интервал синхронизации</div><div class="d" data-i="sid">Как часто опрашивать сервер</div></div>
+      <select id="sInt"><option value="60" data-i="m1">1 минута</option><option value="300" data-i="m5">5 минут</option><option value="600" data-i="m10">10 минут</option><option value="1800" data-i="m30">30 минут</option></select></div>
+    <div class="srow"><div><div class="l" data-i="sa">Автосинхронизация</div><div class="d" data-i="sad">Фоновая дельта-синхронизация</div></div><label class="sw"><input type="checkbox" id="sAuto"><span class="tr"></span><span class="th"></span></label></div>
+    <div class="srow"><div><div class="l" data-i="sm">Максимум задач</div><div class="d" data-i="smd">Ограничение выборки</div></div><select id="sMax"><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1000</option></select></div>
+    <div class="info" id="dInfo"></div>
+    <div class="dv"></div>
+    <div class="shd"><svg class="ic"><use href="#i-sl"/></svg><span data-i="app">Приложение</span></div>
+    <div class="srow"><div class="l" data-i="th">Тема оформления</div><select id="sTheme"><option value="dark" data-i="thd">Тёмная</option><option value="light" data-i="thl">Светлая</option><option value="system" data-i="ths">Как в системе</option></select></div>
+    <div class="srow"><div><div class="l" data-i="lang">Язык интерфейса</div><div class="d" data-i="langd">Перенесён из шапки в настройки</div></div><select id="sLang"><option value="ru">Русский</option><option value="en">English</option></select></div>
+    <div class="srow"><div class="l" data-i="as">Запускать вместе с Windows</div><label class="sw"><input type="checkbox" id="sStart"><span class="tr"></span><span class="th"></span></label></div>
+    <div class="srow"><div class="l" data-i="mi">Запускать свёрнутым в трей</div><label class="sw"><input type="checkbox" id="sMin"><span class="tr"></span><span class="th"></span></label></div>
+    <div class="dv"></div>
+    <div class="shd"><svg class="ic"><use href="#i-sync"/></svg><span data-i="updTitle">Обновления</span></div>
+    <p class="sub" id="uSub" data-i="updSubGh">Новые версии берутся из релизов проекта на GitHub. Проверка запускается кнопкой (или раз в сутки, если включено ниже).</p>
+    <div class="srow"><div><div class="l" data-i="updSrc">Источник обновлений</div><div class="d" data-i="updSrcD">Для сети без интернета выберите сервер Redmine</div></div><select id="uSource"><option value="github" data-i="updSrcGh">GitHub (релизы проекта)</option><option value="server" data-i="updSrcSv">Сервер Redmine (без интернета)</option></select></div>
+    <div class="frow" style="margin:12px 0"><button class="btn p" id="uCheck" data-i="updCheck">Проверить обновления</button><button class="btn" id="uRelease" data-i="updRelease" hidden>Страница релиза</button></div>
+    <label class="chk"><input type="checkbox" id="uAutoCheck"><span data-i="updAutoCheck">Проверять обновления раз в сутки</span></label>
+    <label class="chk update-auto-option"><input type="checkbox" id="uAutoInstall"><span data-i="updateAutoInstall">Устанавливать обновления автоматически</span></label>
+    <div class="info" id="uStatus" data-i="updNone">Обновления ещё не проверялись.</div>
+    <div class="fld" id="uNotesBox" hidden><label data-i="updNotes">Описание обновления</label><div class="info" id="uNotes"></div></div>
+    <button class="btn p" id="uInstall" data-i="updInstall" hidden>Установить обновление</button>
+    <div class="dv"></div>
+    <div class="shd"><svg class="ic"><use href="#i-zap"/></svg><span data-i="hks">Горячие клавиши</span></div>
+    <div class="hk"><span><kbd>N</kbd> <span data-i="h1">новая задача</span></span><span><kbd>/</kbd> <span data-i="h2">поиск</span></span><span><kbd>Esc</kbd> <span data-i="h3">закрыть</span></span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> <span data-i="h4">отправить</span></span></div>
+    <div class="dv"></div>
+    <div class="shd"><svg class="ic"><use href="#i-user"/></svg><span data-i="donTitle">Поддержать проект</span></div>
+    <p class="sub" data-i="donText">Приложение бесплатное. Если оно помогает в работе, можно угостить автора кофе.</p>
+    <div class="wal"><div class="wl"><b>TON</b><span data-i="donTon">и USDT в сети TON</span></div><code id="walTon">UQCmAWTtmdtAfLcHr30ERyEvRn7cH9jau9tv1w__d7rQzajd</code><button class="btn sm" data-copy="walTon" data-i="donCopy">Копировать</button></div>
+    <div class="wal"><div class="wl"><b>USDT</b><span data-i="donTron">в сети TRON (TRC20)</span></div><code id="walTron">TFpwqM1g5cQ9a4CsduqnguTNxwTbAVabds</code><button class="btn sm" data-copy="walTron" data-i="donCopy">Копировать</button></div>
+  </div>
+  <div class="spn" id="s-notify" hidden>
+    <div class="shd"><svg class="ic"><use href="#i-bell"/></svg><span data-i="ngen">Общие правила</span></div>
+    <div class="srow"><div><div class="l" data-i="dnd">Не беспокоить</div><div class="d" data-i="dndd">Без всплывающих окон, журнал пишется</div></div><label class="sw"><input type="checkbox" id="nDnd"><span class="tr"></span><span class="th"></span></label></div>
+    <div class="srow"><div class="l" data-i="qh">Тихие часы</div><div class="frow" style="gap:8px"><label class="sw"><input type="checkbox" id="nQuiet"><span class="tr"></span><span class="th"></span></label>
+      <input type="time" id="nFrom" style="width:110px"><span style="color:var(--fa)">—</span><input type="time" id="nTo" style="width:110px"></div></div>
+    <div class="srow"><div class="l" data-i="scope">По каким задачам уведомлять</div><select id="nScope"><option value="assigned" data-i="g1">Назначены мне</option><option value="authored" data-i="g2">Созданы мной</option><option value="watched" data-i="g3">Под наблюдением</option><option value="all" data-i="v1">Все</option></select></div>
+    <div class="dv"></div>
+    <div class="shd"><svg class="ic"><use href="#i-zap"/></svg><span data-i="nev">О чём уведомлять (по умолчанию)</span></div>
+    <p class="sub" data-i="nevh">Применяется к проектам без собственных правил.</p>
+    <div class="g2" id="evGrid">
+      <label class="ev"><input type="checkbox" data-ev="new"><span data-i="e1">Новые задачи</span></label>
+      <label class="ev"><input type="checkbox" data-ev="comment"><span data-i="e2">Комментарии</span></label>
+      <label class="ev"><input type="checkbox" data-ev="status"><span data-i="e3">Смена статуса</span></label>
+      <label class="ev"><input type="checkbox" data-ev="assigned"><span data-i="e4">Смена исполнителя</span></label>
+      <label class="ev"><input type="checkbox" data-ev="priority"><span data-i="e5">Смена приоритета</span></label>
+      <label class="ev"><input type="checkbox" data-ev="due"><span data-i="e6">Смена срока</span></label>
     </div>
+    <div class="dv"></div>
+    <div class="shd"><svg class="ic"><use href="#i-srv"/></svg><span data-i="npr">Уведомления по проектам</span><span style="flex:1"></span>
+      <button class="btn g sm" id="prAll" data-i="allon">Включить все</button><button class="btn g sm" id="prNone" data-i="alloff">Отключить все</button></div>
+    <p class="sub" data-i="nprh">Переключатель включает или отключает проект. «Настроить» — события этого проекта.</p>
+    <div id="prList"></div>
+  </div>
+</section>
+</main>
 
-    <!-- =================== МОИ ЗАДАЧИ =================== -->
-
-    <div id="issuesPage" class="page" hidden>
-        <div class="issues-toolbar">
-
-            <input
-                id="issuesSearch"
-                type="text"
-                class="issues-search-input"
-                placeholder="Поиск по задачам..."
-                data-i18n-placeholder="issues.searchPlaceholder">
-
-            <div class="issues-switch">
-                <button id="filterActive" class="switch-btn active" data-i18n="issues.filterActive">
-                    Активные
-                </button>
-
-                <button id="filterAll" class="switch-btn" data-i18n="issues.filterAll">
-                    Все
-                </button>
-            </div>
-
-            <select id="issuesSort" class="issues-sort-select">
-                <option value="updated_desc" data-i18n="issues.sortUpdated">По дате обновления</option>
-                <option value="priority_desc" data-i18n="issues.sortPriority">По приоритету</option>
-                <option value="due_asc" data-i18n="issues.sortDue">По сроку</option>
-                <option value="id_desc" data-i18n="issues.sortIdDesc">По номеру (убыв.)</option>
-                <option value="id_asc" data-i18n="issues.sortIdAsc">По номеру (возр.)</option>
-            </select>
-
-        </div>
-
-        <div class="issues-filters">
-
-            <select id="issuesProject" class="issues-sort-select"></select>
-
-            <select id="issuesTracker" class="issues-sort-select"></select>
-
-            <select id="issuesStatus" class="issues-sort-select"></select>
-
-            <button id="issuesReset" type="button" class="issues-reset-btn" data-i18n="issues.resetFilters">
-                Сбросить
-            </button>
-
-        </div>
-
-        <div class="issues-section">
-
-            <div class="issues-header" data-target="assignedList">
-
-                <span class="issues-title" data-i18n="issues.assignedToMe">
-                    Назначены мне
-                </span>
-
-                <div class="issues-header-right">
-
-                    <span class="issues-count" id="assignedTotal">
-                        0
-                    </span>
-
-                    <span class="arrow">
-                        <span class="ico ico-chevron-down" aria-hidden="true"></span>
-                    </span>
-
-                </div>
-
-            </div>
-            <div id="assignedList" class="issues-list"></div>
-
-        </div>
-
-        <div class="issues-section">
-
-            <div class="issues-header" data-target="authoredList">
-
-                <span class="issues-title" data-i18n="issues.createdByMe">
-                    Созданы мной
-                </span>
-
-                <div class="issues-header-right">
-
-                    <span class="issues-count" id="authoredTotal">
-                        0
-                    </span>
-
-                    <span class="arrow">
-                        <span class="ico ico-chevron-down" aria-hidden="true"></span>
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div id="authoredList" class="issues-list" hidden></div>
-
-        </div>
-
-        <div class="issues-section">
-
-            <div class="issues-header" data-target="watchedList">
-
-                <span class="issues-title" data-i18n="issues.watched">
-                    Под наблюдением
-                </span>
-
-                <div class="issues-header-right">
-
-                    <span class="issues-count" id="watchedTotal">
-                        0
-                    </span>
-
-                    <span class="arrow">
-                        <span class="ico ico-chevron-down" aria-hidden="true"></span>
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div id="watchedList" class="issues-list" hidden></div>
-
-        </div>
-
+<div id="scrim" hidden></div>
+<aside id="drawer" hidden></aside>
+<div id="mWrap" class="mw" hidden><div class="md">
+  <div class="mh"><h2><svg class="ic"><use href="#i-plus"/></svg><span data-i="ct">Новая задача</span></h2><span style="flex:1"></span><button class="ib" id="mX"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="mb">
+    <div class="frow" style="margin-bottom:16px">
+      <div class="fld" id="wProj"><label data-i="cp">Проект</label><select id="mProj"></select><div class="err" data-i="cep">Выберите проект</div></div>
+      <div class="fld"><label data-i="ctr">Трекер</label><select id="mTrack"></select></div>
     </div>
-
-    <!-- =================== КАНБАН =================== -->
-
-    <div id="kanbanPage" class="page" hidden>
-        <div class="kanban-toolbar">
-            <div class="issues-switch" id="kanbanSourceSwitch">
-                <button type="button" class="switch-btn active" data-source="assigned" data-i18n="issues.assignedToMe">Назначены мне</button>
-                <button type="button" class="switch-btn" data-source="authored" data-i18n="issues.createdByMe">Созданы мной</button>
-                <button type="button" class="switch-btn" data-source="watched" data-i18n="issues.watched">Под наблюдением</button>
-            </div>
-            <div class="issues-switch" id="kanbanModeSwitch">
-                <button type="button" class="switch-btn active" data-mode="active" data-i18n="issues.filterActive">Активные</button>
-                <button type="button" class="switch-btn" data-mode="all" data-i18n="issues.filterAll">Все</button>
-            </div>
-            <select id="kanbanProjectFilter" class="issues-sort-select" aria-label="Проект">
-                <option value="" data-i18n="kanban.allProjects">Все проекты</option>
-            </select>
-            <select id="kanbanTrackerFilter" class="issues-sort-select" aria-label="Трекер">
-                <option value="" data-i18n="kanban.allTrackers">Все трекеры</option>
-            </select>
-        </div>
-        <div id="kanbanFeedback" class="kanban-feedback" role="status" aria-live="polite" hidden></div>
-        <div class="kanban-hint" data-i18n="kanban.dragHint">Перетаскивайте карточки между колонками, чтобы менять статус</div>
-        <div id="kanbanBoard" class="kanban-board"></div>
+    <div class="fld" id="wSubj"><label><span data-i="cs">Тема</span><span class="ctr2" id="mCount">0/120</span></label><input type="text" id="mSubj" maxlength="120" data-p="csp" placeholder="Коротко и по сути…"><div class="err" data-i="ces">Укажите тему задачи</div></div>
+    <div class="fld"><label data-i="cd">Описание</label><textarea id="mDesc" data-p="cdp" placeholder="Что нужно сделать…"></textarea></div>
+    <div class="fld"><label data-i="ca">Исполнитель</label><select id="mAsg"></select></div>
+  </div>
+  <div class="mf"><button class="btn g" id="mX2" data-i="cancel">Отмена</button><button class="btn p" id="mOk"><svg class="ic"><use href="#i-check"/></svg><span data-i="cok">Создать задачу</span></button></div>
+</div></div>
+<div id="pmWrap" class="mw" hidden><div class="md">
+  <div class="mh"><h2><svg class="ic"><use href="#i-gear"/></svg><span id="pmTitle">—</span></h2><span style="flex:1"></span><button class="ib" id="pmX"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="mb">
+    <div class="srow" style="border:none;padding-top:0"><div><div class="l" data-i="pmon">Уведомления по проекту</div><div class="d" data-i="pmond">Выключите, чтобы проект молчал</div></div><label class="sw"><input type="checkbox" id="pmOn"><span class="tr"></span><span class="th"></span></label></div>
+    <div class="dv" style="margin:14px 0"></div>
+    <label class="ev" style="margin-bottom:12px"><input type="checkbox" id="pmInh"><span data-i="pmih">Как в общих правилах</span></label>
+    <p class="sub" id="pmHint"></p>
+    <div class="g2" id="pmEv">
+      <label class="ev"><input type="checkbox" data-pev="new"><span data-i="e1">Новые задачи</span></label>
+      <label class="ev"><input type="checkbox" data-pev="comment"><span data-i="e2">Комментарии</span></label>
+      <label class="ev"><input type="checkbox" data-pev="status"><span data-i="e3">Смена статуса</span></label>
+      <label class="ev"><input type="checkbox" data-pev="assigned"><span data-i="e4">Смена исполнителя</span></label>
+      <label class="ev"><input type="checkbox" data-pev="priority"><span data-i="e5">Смена приоритета</span></label>
+      <label class="ev"><input type="checkbox" data-pev="due"><span data-i="e6">Смена срока</span></label>
     </div>
-
-    <!-- =================== ЖУРНАЛ =================== -->
-
-    <div id="journalPage" class="page" hidden>
-
-        <div class="journal-header">
-            <h2><span class="icon ico ico-book" aria-hidden="true"></span> <span data-i18n="journal.title">Журнал</span></h2>
-            <button
-                id="clearJournalBtn"
-                class="icon-button"
-                title="Очистить журнал"
-                data-i18n-title="journal.clearTooltip">
-                <span class="icon ico ico-trash" aria-hidden="true"></span>
-            </button>    
-        </div>
-        <div id="journalList"></div>
-
-    </div>
-
-    <!-- =================== НАСТРОЙКИ =================== -->
-
-    <div id="settingsPage" class="page" hidden>
-        <div class="settings-panel">
-            <div class="settings-tabs issues-switch">
-                <button type="button" class="switch-btn settings-tab active" data-settings-tab="profile" data-i18n="settings.tabProfile">Профиль</button>
-                <button type="button" class="switch-btn settings-tab" data-settings-tab="sync" data-i18n="settings.tabSync">Синхронизация</button>
-                <button type="button" class="switch-btn settings-tab" data-settings-tab="notifications" data-i18n="settings.tabNotifications">Уведомления</button>
-            </div>
-            <div class="settings-subpage" data-settings-panel="profile">
-                <label data-i18n="settings.profile">Профиль (сервер Redmine)</label>
-                <div class="profile-row">
-                    <select id="profileSelect"></select>
-                    <button id="profileNewBtn" type="button" class="icon-button" data-i18n-title="settings.profileNew" title="Новый профиль"><span class="ico ico-add" aria-hidden="true"></span></button>
-                    <button id="profileRemoveBtn" type="button" class="icon-button" data-i18n-title="settings.profileRemove" title="Удалить профиль"><span class="ico ico-trash" aria-hidden="true"></span></button>
-                </div>
-                <label data-i18n="settings.profileName">Название профиля</label>
-                <input id="profileName" type="text" maxlength="60">
-                <label data-i18n="settings.serverUrl">Адрес Redmine</label>
-                <input id="serverUrl" type="text" placeholder="https://redmine.company.ru" data-i18n-placeholder="settings.serverUrlPlaceholder">
-                <label data-i18n="settings.apiKey">API Key</label>
-                <input id="apiKey" type="password" placeholder="Ваш API Key" data-i18n-placeholder="settings.apiKeyPlaceholder">
-                <label class="settings-checkbox"><input type="checkbox" id="allowSelfSigned"><span data-i18n="settings.allowSelfSigned">Доверять самоподписанному сертификату</span></label>
-                <label for="proxyUrl" data-i18n="settings.proxy">Прокси (необязательно)</label>
-                <input id="proxyUrl" type="text" placeholder="http://host:3128" data-i18n-placeholder="settings.proxyPlaceholder">
-                <div class="buttons">
-                    <button id="saveBtn" class="primary-button" data-i18n="settings.save">Сохранить</button>
-                    <button id="testBtn" class="primary-button" data-i18n="settings.sync">Синхронизировать</button>
-                </div>
-                <div class="settings-divider"></div>
-                <div class="settings-heading"><span class="ico ico-person" aria-hidden="true"></span><span data-i18n="settings.connectionSection">Подключение</span></div>
-                <div id="statusCard" class="status-card">
-                    <div class="status-avatar"><span class="icon ico ico-person" aria-hidden="true"></span></div>
-                    <div class="status-content">
-                        <div id="statusUserName" class="status-user-name">—</div>
-                        <div id="statusUserInfo" class="status-user-info" data-i18n="common.noData">Нет данных</div>
-                    </div>
-                </div>
-                <div class="settings-version"><span data-i18n="settings.version">Версия</span><span id="appVersion"></span></div>
-            </div>
-            <div class="settings-subpage" data-settings-panel="sync" hidden>
-                <div class="settings-heading"><span class="ico ico-sync" aria-hidden="true"></span><span data-i18n="settings.tabSync">Синхронизация</span></div>
-                <div class="settings-row">
-                    <label for="pollInterval" data-i18n="settings.pollInterval">Синхронизация</label>
-                    <select id="pollInterval">
-                        <option value="30" data-i18n="settings.interval30">30 секунд</option>
-                        <option value="60" data-i18n="settings.interval60">1 минута</option>
-                        <option value="120" data-i18n="settings.interval120">2 минуты</option>
-                        <option value="300" data-i18n="settings.interval300">5 минут</option>
-                        <option value="600" data-i18n="settings.interval600">10 минут</option>
-                    </select>
-                </div>
-                <div class="settings-row">
-                    <label for="maxIssues" data-i18n="settings.maxIssues">Максимум задач в списке</label>
-                    <select id="maxIssues"><option value="200">200</option><option value="500">500</option><option value="1000">1000</option></select>
-                </div>
-                <div class="settings-divider"></div>
-                <div class="settings-heading"><span class="ico ico-settings" aria-hidden="true"></span><span data-i18n="settings.appSection">Приложение</span></div>
-                <div class="settings-row">
-                    <label for="themeSelect" data-i18n="settings.theme">Тема оформления</label>
-                    <select id="themeSelect">
-                        <option value="system" data-i18n="settings.themeSystem">Как в системе</option>
-                        <option value="light" data-i18n="settings.themeLight">Светлая</option>
-                        <option value="dark" data-i18n="settings.themeDark">Тёмная</option>
-                    </select>
-                </div>
-                <label class="settings-checkbox"><input type="checkbox" id="startWithWindows"><span data-i18n="settings.startWithWindows">Запускать вместе с Windows</span></label>
-                <label class="settings-checkbox"><input type="checkbox" id="startMinimized"><span data-i18n="settings.startMinimized">Запускать свернутым</span></label>
-            </div>
-            <div class="settings-subpage" data-settings-panel="notifications" hidden>
-                <div class="settings-heading"><span class="ico ico-bell-off" aria-hidden="true"></span><span data-i18n="settings.notifications">Уведомления</span></div>
-                <label class="settings-checkbox"><input type="checkbox" id="dnd"><span data-i18n="settings.dnd">Не беспокоить (без всплывающих окон)</span></label>
-                <div class="settings-quiet">
-                    <label class="settings-checkbox"><input type="checkbox" id="quietEnabled"><span data-i18n="settings.quietHours">Тихие часы</span></label>
-                    <span data-i18n="settings.quietFrom">с</span><input type="time" id="quietFrom">
-                    <span data-i18n="settings.quietTo">до</span><input type="time" id="quietTo">
-                </div>
-                <div class="settings-divider"></div>
-                <label data-i18n="settings.notificationScopeLabel">По каким задачам присылать уведомления</label>
-                <div class="settings-row">
-                    <select id="notificationScope">
-                        <option value="assigned" data-i18n="settings.notificationScopeAssigned">Только назначенные мне</option>
-                        <option value="authored" data-i18n="settings.notificationScopeAuthored">Созданные мной</option>
-                        <option value="watched" data-i18n="settings.notificationScopeWatched">Наблюдаемые мной</option>
-                        <option value="all" data-i18n="settings.notificationScopeAll">Все задачи проекта</option>
-                    </select>
-                </div>
-                <label data-i18n="settings.events">О чём уведомлять</label>
-                <div class="settings-events">
-                    <label class="settings-checkbox"><input type="checkbox" data-notify="new"><span data-i18n="settings.eventNew">Новые задачи</span></label>
-                    <label class="settings-checkbox"><input type="checkbox" data-notify="comment"><span data-i18n="settings.eventComment">Комментарии</span></label>
-                    <label class="settings-checkbox"><input type="checkbox" data-notify="status"><span data-i18n="settings.eventStatus">Смена статуса</span></label>
-                    <label class="settings-checkbox"><input type="checkbox" data-notify="assigned"><span data-i18n="settings.eventAssigned">Смена исполнителя</span></label>
-                    <label class="settings-checkbox"><input type="checkbox" data-notify="priority"><span data-i18n="settings.eventPriority">Смена приоритета</span></label>
-                    <label class="settings-checkbox"><input type="checkbox" data-notify="due"><span data-i18n="settings.eventDue">Смена срока</span></label>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script src="../locales/ru.js"></script>
-<script src="../locales/en.js"></script>
-<script src="services/I18nService.js"></script>
-<script src="services/HtmlUtils.js"></script>
-<script src="SyncService.js"></script>
-<script src="services/ErrorUtils.js"></script>
-<script src="services/Icon.js"></script>
-<script src="services/IssueMeta.js"></script>
-<script src="services/TimeUtils.js"></script>
-<script src="services/TimerService.js"></script>
-<script src="services/NotificationPolicy.js"></script>
-<script src="services/IssueRenderer.js"></script>
-<script src="services/JournalService.js"></script>
-<script src="services/CompareService.js"></script>
-<script src="services/CommentService.js"></script>
-<script src="services/HistoryService.js"></script>
-<script src="services/NotificationBuilder.js"></script>
-<script src="services/IssueFilterService.js"></script>
-<script src="services/IssueSearchService.js"></script>
-<script src="services/KanbanRenderer.js"></script>
-<script src="Apps.js"></script>
-<script src="app.js"></script>
-
+  </div>
+  <div class="mf"><button class="btn g" id="pmX2" data-i="cancel">Отмена</button><button class="btn p" id="pmOk"><svg class="ic"><use href="#i-check"/></svg><span data-i="save">Сохранить</span></button></div>
+</div></div>
+<div id="pop" hidden></div>
+<div id="toasts"></div>
+<script src="rc-core.js"></script>
+<script src="rc-ui.js"></script>
 </body>
 </html>

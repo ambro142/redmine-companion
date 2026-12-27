@@ -4,8 +4,6 @@ class App {
 
         this.serverUrl = document.getElementById("serverUrl");
         this.apiKey = document.getElementById("apiKey");
-        this.allowSelfSigned = document.getElementById("allowSelfSigned");
-        this.proxyUrl = document.getElementById("proxyUrl");
 
         this.profileSelect = document.getElementById("profileSelect");
         this.profileName = document.getElementById("profileName");
@@ -652,8 +650,6 @@ class App {
         this.settings = settings;
         this.serverUrl.value = settings.serverUrl || "";
         this.apiKey.value = settings.apiKey || "";
-        this.allowSelfSigned.checked = !!settings.allowSelfSigned;
-        this.proxyUrl.value = settings.proxyUrl || "";
         this.pollInterval.value = settings.pollInterval || 60;
         this.maxIssues.value = settings.maxIssues || 500;
         this.themeSelect.value = settings.theme || "system";
@@ -723,8 +719,6 @@ class App {
 
             serverUrl: this.serverUrl.value,
             apiKey: this.apiKey.value,
-            allowSelfSigned: this.allowSelfSigned.checked,
-            proxyUrl: this.proxyUrl.value.trim(),
             pollInterval: Number(this.pollInterval.value),
             maxIssues: Number(this.maxIssues.value),
             theme: this.themeSelect.value,

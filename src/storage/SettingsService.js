@@ -14,8 +14,6 @@ const PROFILE_KEYS = [
     "serverUrl",
     "apiKey",
     "historyInitialized",
-    "allowSelfSigned",
-    "proxyUrl",
     "notificationScope",
     "projectNotificationModes",];
 
@@ -60,8 +58,6 @@ function emptyProfile(id, name) {
         serverUrl: "",
         apiKey: "",
         historyInitialized: false,
-        allowSelfSigned: false,
-        proxyUrl: "",
         notificationScope: "assigned",
         projectNotificationModes: {}};
 
@@ -94,6 +90,20 @@ class SettingsService {
         let profiles = this.store.get("profiles");
 
         if (Array.isArray(profiles) && profiles.length > 0) {
+
+            let changed = false;
+            profiles = profiles.map(profile => {
+                if (!Object.prototype.hasOwnProperty.call(profile, "allowSelfSigned") &&
+                    !Object.prototype.hasOwnProperty.call(profile, "proxyUrl")) return profile;
+                const clean = { ...profile };
+                delete clean.allowSelfSigned;
+                delete clean.proxyUrl;
+                changed = true;
+                return clean;
+            });
+            if (changed) this.store.set("profiles", profiles);
+            this.store.delete("allowSelfSigned");
+            this.store.delete("proxyUrl");
 
             if (!this.store.get("activeProfileId"))
                 this.store.set("activeProfileId", profiles[0].id);

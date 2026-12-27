@@ -1,7 +1,7 @@
 appId: com.redmine.companion.legacy
 productName: Redmine Companion Legacy
 electronVersion: 22.3.27
-artifactName: redmine-companion-legacy-${version}.${ext}
+artifactName: redmine-companion-legacy-${version}-win.${ext}
 directories:
   output: release
 files:
@@ -15,11 +15,9 @@ publish:
 win:
   target:
     - target: nsis
-      arch:
-        - x64
+      arch: [x64]
     - target: zip
-      arch:
-        - x64
+      arch: [x64]
   icon: build/icon.ico
 nsis:
   oneClick: false

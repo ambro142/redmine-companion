@@ -46,33 +46,14 @@ test("без адреса или ключа - ошибка NOT_CONFIGURED", () =
 
 });
 
-test("самоподписанные сертификаты - только по явной настройке", () => {
+test("прокси и отключение проверки сертификатов не поддерживаются", () => {
 
-    const a = load(async () => ({ data: {} }));
-    new a.RedmineClient("https://x", "k");
-    assert.strictEqual(a.getConfig().httpsAgent, undefined);
+    const { RedmineClient, getConfig } = load(async () => ({ data: {} }));
 
-    const b = load(async () => ({ data: {} }));
-    new b.RedmineClient("https://x", "k", { allowSelfSigned: true });
-    assert.strictEqual(b.getConfig().httpsAgent.options.rejectUnauthorized, false);
+    new RedmineClient("https://x", "k", { allowSelfSigned: true, proxyUrl: "http://proxy:3128" });
 
-    // для http агент не нужен
-    const c = load(async () => ({ data: {} }));
-    new c.RedmineClient("http://x", "k", { allowSelfSigned: true });
-    assert.strictEqual(c.getConfig().httpsAgent, undefined);
-
-});
-
-test("parseProxy", () => {
-
-    const { RedmineClient } = load(async () => ({ data: {} }));
-
-    assert.deepStrictEqual(RedmineClient.parseProxy("http://u:p%40ss@proxy:3128"), {
-        protocol: "http", host: "proxy", port: 3128, auth: { username: "u", password: "p@ss" }
-    });
-    assert.deepStrictEqual(RedmineClient.parseProxy("proxy:8080"), { protocol: "http", host: "proxy", port: 8080 });
-    assert.strictEqual(RedmineClient.parseProxy(""), null);
-    assert.strictEqual(RedmineClient.parseProxy("http://"), null);
+    assert.strictEqual(getConfig().httpsAgent, undefined);
+    assert.strictEqual(getConfig().proxy, undefined);
 
 });
 

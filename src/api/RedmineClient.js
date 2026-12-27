@@ -1,5 +1,4 @@
 const axios = require("axios");
-const https = require("https");
 
 // Ошибка с кодом. Через IPC доезжает только message, поэтому код зашит в начало:
 //   "RC:AUTH|подробности"
@@ -125,49 +124,7 @@ class RedmineClient {
 
         };
 
-        // Самоподписанные / внутренние сертификаты - только по явной настройке.
-        if (options.allowSelfSigned && /^https:/i.test(serverUrl))
-            config.httpsAgent = new https.Agent({ rejectUnauthorized: false });
-
-        const proxy = RedmineClient.parseProxy(options.proxyUrl);
-
-        if (proxy)
-            config.proxy = proxy;
-
         this.http = axios.create(config);
-
-    }
-
-    // "http://user:pass@host:3128" -> объект для axios. Пусто = использовать
-    // переменные окружения HTTP_PROXY/HTTPS_PROXY (axios делает это сам).
-    static parseProxy(value) {
-
-        if (!value || !String(value).trim())
-            return null;
-
-        try {
-
-            const url = new URL(/^[a-z]+:\/\//i.test(value) ? value : "http://" + value);
-
-            const proxy = {
-                protocol: url.protocol.replace(":", ""),
-                host: url.hostname,
-                port: Number(url.port) || (url.protocol === "https:" ? 443 : 80)
-            };
-
-            if (url.username)
-                proxy.auth = {
-                    username: decodeURIComponent(url.username),
-                    password: decodeURIComponent(url.password)
-                };
-
-            return proxy;
-
-        } catch (ex) {
-
-            return null;
-
-        }
 
     }
 

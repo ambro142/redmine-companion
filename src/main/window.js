@@ -40,6 +40,10 @@ function createWindow() {
 
     });
 
+    // Убираем стандартную строку меню Electron (File / Edit / View / Window).
+    mainWindow.removeMenu();
+    mainWindow.setMenuBarVisibility(false);
+
     mainWindow.loadFile(
         path.join(__dirname, "../renderer/index.html")
     );

@@ -42,6 +42,29 @@ test("старые настройки переезжают в профиль def
 
 });
 
+test("устаревшие настройки прокси и самоподписанного сертификата удаляются из профилей", () => {
+
+    const settings = load({
+        initial: {
+            profiles: [{
+                id: "default",
+                name: "Redmine",
+                serverUrl: "https://x",
+                apiKey: "plain:key",
+                allowSelfSigned: true,
+                proxyUrl: "http://proxy:3128"
+            }],
+            activeProfileId: "default"
+        }
+    });
+
+    const profile = settings.store.data.profiles[0];
+    assert.strictEqual(profile.allowSelfSigned, undefined);
+    assert.strictEqual(profile.proxyUrl, undefined);
+    assert.strictEqual(settings.get("serverUrl"), "https://x");
+
+});
+
 test("старый открытый ключ перешифровывается при первом чтении", () => {
 
     const settings = load({ initial: { serverUrl: "https://x", apiKey: "plain-key" } });
