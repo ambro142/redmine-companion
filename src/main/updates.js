@@ -110,4 +110,31 @@ async function githubInfo(http, o) {
   });
 }
 
-module.exports = { REPO, RELEASES_URL, manifestName, compareVersions, parseUpdateYml, trustedUrl, githubInfo };
+// Запуск установщика напрямую, без PowerShell и скрытого режима.
+// Приложение завершается только после события spawn: это подтверждает,
+// что Windows действительно создала процесс установщика.
+function launchVisibleInstaller(spawnProcess, installerPath, installDir, exitApp) {
+  return new Promise((resolve, reject) => {
+    let child;
+    try {
+      child = spawnProcess(installerPath, [`/D=${installDir}`], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: false
+      });
+    } catch (error) {
+      reject(new Error("Не удалось запустить установщик: " + (error.message || error)));
+      return;
+    }
+    child.once("error", error => {
+      reject(new Error("Не удалось запустить установщик: " + (error.message || error)));
+    });
+    child.once("spawn", () => {
+      child.unref();
+      exitApp(0);
+      resolve({ started: true });
+    });
+  });
+}
+
+module.exports = { REPO, RELEASES_URL, manifestName, compareVersions, parseUpdateYml, trustedUrl, githubInfo, launchVisibleInstaller };

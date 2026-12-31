@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, nativeTheme } = require("electron");
+const { app, BrowserWindow, ipcMain, shell, nativeTheme, Menu } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
@@ -31,7 +31,7 @@ const ui = new Store({ name: "rc21", defaults: {
   events: { new: true, comment: true, status: true, assigned: true, priority: true, due: true },
   rules: {}
 }});
-let win = null, tray = null;
+let win = null, tray = null, updateInstallInProgress = false;
 
 function conn() {
   return { serverUrl: ss.get("serverUrl") || "", apiKey: ss.get("apiKey") || "" };
@@ -102,7 +102,7 @@ function h(channel, fn) {
 
 h("app:info", () => ({ name: app.getName(), version: app.getVersion(), legacy: LEGACY || WIN7, osLang }));
 
-const { compareVersions, parseUpdateYml, githubInfo, trustedUrl, RELEASES_URL } = require("./updates");
+const { compareVersions, parseUpdateYml, githubInfo, trustedUrl, RELEASES_URL, launchVisibleInstaller } = require("./updates");
 
 function updateChannel() { return (LEGACY || WIN7) ? "legacy" : "stable"; }
 // Источник обновлений: GitHub Releases (по умолчанию) или свой сервер Redmine (для сети без интернета)
@@ -151,40 +151,39 @@ h("updates:check", () => getUpdateInfo());
 // Страница релиза открывается по фиксированному адресу, а не по строке из окна приложения
 h("updates:openRelease", () => { shell.openExternal(RELEASES_URL); return true; });
 h("updates:install", async () => {
+  if (updateInstallInProgress) throw new Error("Установка обновления уже выполняется. Дождитесь завершения.");
   if (process.platform !== "win32" || !app.isPackaged) throw new Error("Установка обновлений доступна только в установленной Windows-версии.");
-  const info = await getUpdateInfo();
-  if (!info.available) throw new Error("Нет доступного обновления.");
-  if (!info.installerExists) throw new Error("Установщик не найден в релизе. Откройте страницу релиза и скачайте его вручную.");
-  if (info.source === "github") {
-    if (!trustedUrl(info.downloadUrl)) throw new Error("Недопустимый адрес установщика.");
-    if (!info.sha512) throw new Error("В файле обновления нет контрольной суммы, установка отменена.");
+  updateInstallInProgress = true;
+  try {
+    const info = await getUpdateInfo();
+    if (!info.available) throw new Error("Нет доступного обновления.");
+    if (!info.installerExists) throw new Error("Установщик не найден в релизе. Откройте страницу релиза и скачайте его вручную.");
+    if (info.source === "github") {
+      if (!trustedUrl(info.downloadUrl)) throw new Error("Недопустимый адрес установщика.");
+      if (!info.sha512) throw new Error("В файле обновления нет контрольной суммы, установка отменена.");
+    }
+    const c = conn();
+    const headers = info.source === "server" && c.apiKey ? { "X-Redmine-API-Key": c.apiKey } : {};
+    const tempDir = path.join(app.getPath("temp"), "RedmineCompanionUpdate");
+    fs.mkdirSync(tempDir, { recursive: true });
+    const staged = path.join(tempDir, info.installer);
+    const download = await axios.get(info.downloadUrl, { timeout: 300000, responseType: "arraybuffer",
+      maxContentLength: 600 * 1024 * 1024, headers });
+    const bytes = Buffer.from(download.data);
+    if (!bytes.length) throw new Error("Скачанный установщик пустой.");
+    if (info.sha512) {
+      const actualHash = crypto.createHash("sha512").update(bytes).digest("base64");
+      if (actualHash !== info.sha512) throw new Error("Контрольная сумма установщика не совпадает с манифестом обновления.");
+    }
+    fs.writeFileSync(staged, bytes);
+    const installDir = path.dirname(process.execPath);
+    // Запускаем обычный видимый NSIS-мастер. Не завершаем приложение, пока
+    // Windows не подтвердит запуск процесса установщика.
+    return await launchVisibleInstaller(spawn, staged, installDir, code => app.exit(code));
+  } catch (error) {
+    updateInstallInProgress = false;
+    throw error;
   }
-  const c = conn();
-  const headers = info.source === "server" && c.apiKey ? { "X-Redmine-API-Key": c.apiKey } : {};
-  const tempDir = path.join(app.getPath("temp"), "RedmineCompanionUpdate");
-  fs.mkdirSync(tempDir, { recursive: true });
-  const staged = path.join(tempDir, info.installer);
-  const download = await axios.get(info.downloadUrl, { timeout: 300000, responseType: "arraybuffer",
-    maxContentLength: 600 * 1024 * 1024, headers });
-  const bytes = Buffer.from(download.data);
-  if (!bytes.length) throw new Error("Скачанный установщик пустой.");
-  if (info.sha512) {
-    const actualHash = crypto.createHash("sha512").update(bytes).digest("base64");
-    if (actualHash !== info.sha512) throw new Error("Контрольная сумма установщика не совпадает с манифестом обновления.");
-  }
-  fs.writeFileSync(staged, bytes);
-  const exePath = process.execPath;
-  const installDir = path.dirname(exePath);
-  // PowerShell -EncodedCommand передаёт кириллические пути в UTF-16LE, не через OEM-кодировку cmd.exe.
-  const ps = "$installer = " + JSON.stringify(staged) + "; $installDir = " + JSON.stringify(installDir) + "; " +
-    "Start-Sleep -Seconds 2; Start-Process -FilePath $installer -ArgumentList @('/S', ('/D=' + $installDir)) -Wait; " +
-    "Start-Process -FilePath " + JSON.stringify(exePath);
-  const encoded = Buffer.from(ps, "utf16le").toString("base64");
-  const child = spawn("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
-    { detached: true, stdio: "ignore", windowsHide: true });
-  child.unref();
-  setTimeout(() => app.exit(0), 300);
-  return { started: true };
 });
 
 h("conn:get", () => conn());
@@ -245,12 +244,15 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on("second-instance", () => { if (win) { win.show(); win.focus(); } });
   app.whenReady().then(() => {
+    Menu.setApplicationMenu(null);
     Logger.info("RC " + app.getVersion() + " started" + (LEGACY ? " (legacy)" : "") + (WIN7 ? " (win7)" : ""));
     nativeTheme.themeSource = ui.get("theme") === "system" ? "system" : ui.get("theme");
-    win = new BrowserWindow({ width: 1240, height: 820, minWidth: 900, minHeight: 600,
+    win = new BrowserWindow({ width: 1240, height: 820, minWidth: 900, minHeight: 600, autoHideMenuBar: true,
       show: !ui.get("minimized"), backgroundColor: "#0D0F14", title: app.getName(),
       icon: path.join(__dirname, "../assets/icon.png"),
       webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+    win.removeMenu();
+    win.setMenuBarVisibility(false);
     win.loadFile(path.join(__dirname, "../renderer/index.html"));
     win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: "deny" }; });
     win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("file://")) e.preventDefault(); });

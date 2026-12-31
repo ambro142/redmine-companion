@@ -871,8 +871,16 @@ var checkUpdates=function(manual){
 };
 on('uCheck','click',function(){checkUpdates(true);});
 on('uInstall','click',function(){
+ var button=$('uInstall');
+ if(button.disabled)return;
  if(!window.confirm(A.lang==='en'?'Install the update and restart the app now?':'Установить обновление и перезапустить приложение сейчас?'))return;
- api.installServerUpdate().catch(function(e){A.toast({type:'danger',icon:'x',title:A.lang==='en'?'Update failed':'Не удалось запустить обновление',desc:String(e.message||e)});});
+ button.disabled=true;
+ var oldText=button.textContent;
+ button.textContent=A.lang==='en'?'Downloading installer…':'Скачиваем установщик…';
+ api.installServerUpdate().catch(function(e){
+  button.disabled=false;button.textContent=oldText;
+  A.toast({type:'danger',icon:'x',title:A.lang==='en'?'Update failed':'Не удалось запустить обновление',desc:String(e.message||e)});
+ });
 });
  each(document.querySelectorAll('[data-copy]'),function(btn){btn.addEventListener('click',function(){
   var el=$(btn.getAttribute('data-copy'));if(!el)return;var text=el.textContent.trim();
