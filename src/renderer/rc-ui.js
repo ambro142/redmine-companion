@@ -85,7 +85,7 @@ diag:['Серверные проверки прав недоступны. Мод
  timerHours:['Время (часы:минуты)','Time (hours:minutes)'],timerStarted:['Таймер запущен','Timer started'],
  timerStopped:['Таймер остановлен','Timer stopped'],timerLogged:['Время успешно списано','Time entry saved'],
  timerNoActivities:['Redmine не вернул виды деятельности. Проверь права и настройки учёта времени.','Redmine returned no time entry activities. Check permissions and time tracking settings.'],
- timerInvalid:['Укажи корректное время и вид деятельности.','Enter valid hours and an activity.']
+ timerInvalid:['Укажи корректное время, например 1:30.','Enter a valid time, e.g. 1:30.']
 };
 var pt=function(k,p){var r=PL[k],s=r?r[A.lang==='en'?1:0]:k;if(p)for(var q in p)s=s.split('{'+q+'}').join(p[q]);return s;};
 var timerKey=function(id){return 'rc21:issue-timer:'+encodeURIComponent((st.conn&&st.conn.serverUrl)||'')+':'+String(id);};
@@ -127,8 +127,8 @@ A.toggleIssueTimer=function(issueId){
 };
 A.saveTimerDraft=function(){
  var d=st.timerDraft,i=d&&A.find(d.issueId);if(!d||!i)return;
- var minutes=A.parseTimeInput($('dTimeHours').value),hours=minutes===null?NaN:minutes/60,activityId=Number($('dTimeActivity').value),comments=$('dTimeComment').value.trim();
- if(!Number.isFinite(hours)||hours<=0||hours>24||!Number.isInteger(activityId)||activityId<=0){A.toast({type:'warning',title:pt('timerInvalid')});return;}
+ var minutes=A.parseTimeInput($('dTimeHours').value),hours=minutes===null?NaN:minutes/60,activityRaw=$('dTimeActivity').value,activityId=activityRaw===''?null:Number(activityRaw),comments=$('dTimeComment').value.trim();
+ if(!Number.isFinite(hours)||hours<=0||hours>24||(activityId!==null&&(!Number.isInteger(activityId)||activityId<=0))){A.toast({type:'warning',title:pt('timerInvalid')});return;}
  var b=$('dTimeSave');b.disabled=true;
  api.logTime({issueId:i.id,hours:hours,activityId:activityId,comments:comments,spentOn:A.localDate()})
  .then(function(){st.timerDraft=null;A.toast({type:'success',icon:'check',title:pt('timerLogged')});A.renderDrawer();})
@@ -729,6 +729,8 @@ A.toast({type:'success',icon:'check',title:t('exported')});};
 
 /* ---------- привязка обработчиков ---------- */
 A.wire=function(){
+/* клик по системному уведомлению открывает задачу */
+if(api.onNotificationOpen)api.onNotificationOpen(function(id){A.openDrawer(id);});
 var on=function(id,ev,fn){var e=$(id);if(e)e.addEventListener(ev,fn);};
 var setUi=function(k,v){st.ui[k]=v;var o={};o[k]=v;return api.uiSet(o).catch(function(){});};
 var openId=function(e){var n=e.target.closest('[data-id]');if(n)A.openDrawer(n.getAttribute('data-id'));};

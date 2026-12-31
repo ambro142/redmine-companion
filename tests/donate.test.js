@@ -37,7 +37,7 @@ test("адреса кошельков корректны (контрольные
 });
 
 test("README и окно настроек содержат именно эти адреса", () => {
-  for (const file of ["README.md", "src/renderer/index.html"]) {
+  for (const file of ["README.md", "README.ru.md", "src/renderer/index.html"]) {
     const text = read(file);
     assert.ok(text.includes(TON), file + ": TON");
     assert.ok(text.includes(TRON), file + ": TRON");
@@ -45,7 +45,7 @@ test("README и окно настроек содержат именно эти �
 });
 
 test("в README нет других адресов, похожих на кошельки TON и TRON", () => {
-  const text = read("README.md");
+  const text = read("README.md") + read("README.ru.md");
   const ton = text.match(/\b[UE]Q[0-9A-Za-z_-]{46}\b/g) || [];
   const tron = text.match(/\bT[1-9A-HJ-NP-Za-km-z]{33}\b/g) || [];
   assert.deepStrictEqual([...new Set(ton)], [TON]);

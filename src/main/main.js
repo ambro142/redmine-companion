@@ -12,6 +12,9 @@ const Tray = require("./tray/TrayManager");
 const trayInstance = require("./tray/trayInstance");
 const Logger = require("../utils/Logger");
 const RedmineMetadata = require("./redmineMetadata");
+const { fetchAll } = require("./fetch");
+const { buildTimeEntry } = require("./timeEntry");
+const NotifyLogic = require("./notify");
 
 const LEGACY = app.getName().toLowerCase().includes("legacy");
 const WIN7 = process.platform === "win32" && /^6\.1/.test(os.release());
@@ -40,71 +43,46 @@ function client() {
     headers: { "X-Redmine-API-Key": c.apiKey, "Content-Type": "application/json" } };
   return axios.create(cfg);
 }
-async function all(http, p, key, params) {
-  const cap = Math.max(100, +ui.get("maxIssues") || 500);
-  let out = [], offset = 0, total = Infinity;
-  while (offset < total && out.length < cap) {
-    const r = await http.get(p, { params: Object.assign({ limit: 100, offset }, params) });
-    const page = r.data[key] || [];
-    out = out.concat(page);
-    total = Number(r.data.total_count);
-    if (!Number.isFinite(total) || !page.length) break;
-    offset += page.length;
-  }
-  return out.slice(0, cap);
+const all = (http, p, key, params) => fetchAll(http, p, key, params, ui.get("maxIssues"));
+
+// Справочники (статусы, приоритеты) почти не меняются: в дельта-синхронизации их не перезапрашиваем,
+// полную загрузку используем, чтобы обновить кэш. closedIds нужен, чтобы старые закрытые задачи,
+// случайно попавшие в выборку, не превращались в уведомление «Новая задача».
+let dictCache = null, closedIds = new Set();
+const DICT_TTL = 30 * 60 * 1000;
+async function dictionaries(http, force) {
+  const key = conn().serverUrl;
+  if (!force && dictCache && dictCache.key === key && Date.now() - dictCache.at < DICT_TTL) return dictCache;
+  const [statuses, priorities] = await Promise.all([
+    http.get("/issue_statuses.json").then(r => r.data.issue_statuses || []),
+    http.get("/enumerations/issue_priorities.json").then(r => r.data.issue_priorities || []).catch(() => [])
+  ]);
+  dictCache = { key, at: Date.now(), statuses, priorities };
+  closedIds = new Set(statuses.filter(s => s.is_closed).map(s => s.id));
+  return dictCache;
 }
 async function dash(since) {
   const http = client();
   const ex = since ? { updated_on: ">=" + since } : {};
   const q = f => all(http, "/issues.json", "issues", Object.assign({ status_id: "*", sort: "updated_on:desc" }, f, ex));
-  const [assigned, authored, watched, st, pr] = await Promise.all([
-    q({ assigned_to_id: "me" }), q({ author_id: "me" }), q({ watcher_id: "me" }),
-    http.get("/issue_statuses.json").then(r => r.data.issue_statuses || []),
-    http.get("/enumerations/issue_priorities.json").then(r => r.data.issue_priorities || []).catch(() => [])
+  const [assigned, authored, watched, dict] = await Promise.all([
+    q({ assigned_to_id: "me" }), q({ author_id: "me" }), q({ watcher_id: "me" }), dictionaries(http, !since)
   ]);
   const map = new Map();
   assigned.concat(authored, watched).forEach(i => map.set(i.id, i));
-  return { assigned, authored, watched, all: [...map.values()], statuses: st, priorities: pr };
+  return { assigned, authored, watched, all: [...map.values()], statuses: dict.statuses, priorities: dict.priorities };
 }
 function histFile() { return path.join(app.getPath("userData"), "rc21-history.json"); }
 function histRead() { try { return JSON.parse(fs.readFileSync(histFile(), "utf8")); } catch (e) { return {}; } }
 function histWrite(h) { try { fs.writeFileSync(histFile(), JSON.stringify(h)); } catch (e) {} }
-function toMin(v) { const p = String(v || "0:0").split(":"); return (+p[0]) * 60 + (+p[1]); }
-function quietNow() {
-  if (!ui.get("quiet")) return false;
-  const d = new Date(), n = d.getHours() * 60 + d.getMinutes(), f = toMin(ui.get("quietFrom")), t = toMin(ui.get("quietTo"));
-  return f <= t ? (n >= f && n < t) : (n >= f || n < t);
+function notifyConfig() {
+  return { dnd: ui.get("dnd"), quiet: ui.get("quiet"), quietFrom: ui.get("quietFrom"), quietTo: ui.get("quietTo"),
+    scope: ui.get("scope"), events: ui.get("events"), rules: ui.get("rules"), lang: ui.get("lang") };
 }
-function ruleFor(pid) { const r = ui.get("rules") || {}; return r[pid] || { on: true, inherit: true, events: {} }; }
-function mayNotify(kind, i, meId) {
-  if (ui.get("dnd") || quietNow()) return false;
-  const r = ruleFor(i.project && i.project.id);
-  if (!r.on) return false;
-  const ev = ui.get("events") || {};
-  if (!(r.inherit ? ev[kind] : (r.events || {})[kind])) return false;
-  const s = ui.get("scope");
-  if (s === "all") return true;
-  if (s === "assigned") return i.assigned_to && i.assigned_to.id === meId;
-  if (s === "authored") return i.author && i.author.id === meId;
-  if (s === "watched") return (i.watchers || []).some(w => w.id === meId);
-  return true;
-}
-function compare(list, meId) {
-  const h = histRead(), out = [], seeded = Object.keys(h).length > 0;
-  list.forEach(i => {
-    const prev = h[i.id];
-    const cur = { s: i.status && i.status.id, p: i.priority && i.priority.id,
-      a: i.assigned_to && i.assigned_to.id, d: i.due_date || null };
-    if (prev) {
-      if (prev.s !== cur.s) out.push({ kind: "status", i, text: "Статус → " + (i.status ? i.status.name : "") });
-      if (prev.p !== cur.p) out.push({ kind: "priority", i, text: "Приоритет → " + (i.priority ? i.priority.name : "") });
-      if (prev.a !== cur.a) out.push({ kind: "assigned", i, text: "Исполнитель → " + (i.assigned_to ? i.assigned_to.name : "не назначен") });
-      if (prev.d !== cur.d) out.push({ kind: "due", i, text: "Срок → " + (cur.d || "не указан") });
-    } else if (seeded) out.push({ kind: "new", i, text: "Новая задача" });
-    h[i.id] = cur;
-  });
-  histWrite(h);
-  return out.filter(e => mayNotify(e.kind, e.i, meId));
+// id задач из списков «назначены / созданы / наблюдаю» приходят от интерфейса
+function toSets(s) {
+  const one = a => new Set((Array.isArray(a) ? a : []).map(String));
+  return { assigned: one(s && s.assigned), authored: one(s && s.authored), watched: one(s && s.watched) };
 }
 function h(channel, fn) {
   try { ipcMain.removeHandler(channel); } catch (e) {}
@@ -127,18 +105,31 @@ h("app:info", () => ({ name: app.getName(), version: app.getVersion(), legacy: L
 const { compareVersions, parseUpdateYml, githubInfo, trustedUrl, RELEASES_URL } = require("./updates");
 
 function updateChannel() { return (LEGACY || WIN7) ? "legacy" : "stable"; }
-// Источник обновлений: GitHub Releases (по умолчанию) или сервер Redmine с плагином Messenger (для сети без интернета)
+// Источник обновлений: GitHub Releases (по умолчанию) или свой сервер Redmine (для сети без интернета)
 function updateSource() { return ui.get("updateSource") === "server" ? "server" : "github"; }
-function updateBaseUrl() {
+// Файлы лежат в папке public Redmine: <Redmine>/public/updates/companion/<канал>/ (канал stable или legacy).
+// Прежний путь /messenger/updates/companion/ проверяется следом, чтобы не ломать уже настроенные серверы.
+function updateBaseUrls() {
   const c = conn();
   if (!c.serverUrl) throw new Error("RC:NOT_CONFIGURED");
-  return c.serverUrl.replace(/\/+$/, "") + "/messenger/updates/companion/" + updateChannel() + "/";
+  const root = c.serverUrl.replace(/\/+$/, "");
+  return [root + "/updates/companion/" + updateChannel() + "/", root + "/messenger/updates/companion/" + updateChannel() + "/"];
 }
 async function getServerUpdateInfo() {
-  const current = app.getVersion(), channel = updateChannel(), base = updateBaseUrl();
-  const c = conn();
-  const response = await axios.get(base + "latest.yml", { timeout: 20000, responseType: "text",
-    headers: c.apiKey ? { "X-Redmine-API-Key": c.apiKey } : {} });
+  const current = app.getVersion(), channel = updateChannel(), c = conn();
+  let response = null, base = "", lastError = null;
+  for (const candidate of updateBaseUrls()) {
+    try {
+      response = await axios.get(candidate + "latest.yml", { timeout: 20000, responseType: "text",
+        headers: c.apiKey ? { "X-Redmine-API-Key": c.apiKey } : {} });
+      base = candidate;
+      break;
+    } catch (e) {
+      lastError = e;
+      if (!(e.response && e.response.status === 404)) throw e;   // не «файла нет» - пробовать другой путь бессмысленно
+    }
+  }
+  if (!response) throw lastError;
   const release = parseUpdateYml(response.data);
   if (!release.version || !release.file) throw new Error("Некорректный latest.yml на сервере обновлений.");
   const fileName = path.basename(release.file);
@@ -227,23 +218,18 @@ h("projects:list", async () => RedmineMetadata.getProjects(client()));
 h("project:trackers", async pid => RedmineMetadata.getProjectTrackers(client(), pid));
 h("time:activities", async pid => RedmineMetadata.getTimeActivities(client(), pid));
 h("time:log", async p => {
-  const hours = Number(p && p.hours);
-  const activityId = Number(p && p.activityId);
-  const issueId = Number(p && p.issueId);
-  if (!Number.isInteger(issueId) || issueId <= 0) throw new Error("RC:VALIDATION");
-  if (!Number.isFinite(hours) || hours <= 0 || hours > 24) throw new Error("RC:VALIDATION");
-  if (!Number.isInteger(activityId) || activityId <= 0) throw new Error("RC:VALIDATION");
-  const spentOn = String(p.spentOn || new Date().toISOString().slice(0, 10));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(spentOn)) throw new Error("RC:VALIDATION");
-  const entry = { issue_id: issueId, hours: Math.round(hours * 100) / 100,
-    activity_id: activityId, spent_on: spentOn };
-  if (p.comments) entry.comments = String(p.comments).slice(0, 255);
-  const response = await client().post("/time_entries.json", { time_entry: entry });
+  const response = await client().post("/time_entries.json", { time_entry: buildTimeEntry(p) });
   return response.data.time_entry || true;
 });
 h("members", async pid => RedmineMetadata.getProjectMembers(client(), pid));
-h("notify:check", p => compare((p && p.issues) || [], p && p.meId).map(e => ({
-  id: e.i.id, kind: e.kind, text: e.text, subject: e.i.subject, project: e.i.project ? e.i.project.name : "" })));
+h("notify:check", async p => {
+  const http = client();
+  const events = await NotifyLogic.compare((p && p.issues) || [], p && p.meId, {
+    history: { read: histRead, write: histWrite }, cfg: notifyConfig(), sets: toSets(p && p.sets), seed: !!(p && p.seed), closedIds,
+    fetchJournals: async id => ((await http.get("/issues/" + id + ".json", { params: { include: "journals" } })).data.issue || {}).journals || []
+  });
+  return events.map(e => ({ id: e.i.id, kind: e.kind, text: e.text, subject: e.i.subject, project: e.i.project ? e.i.project.name : "" }));
+});
 h("notify:show", o => { Notify.show(o.title, o.body, o.id); return true; });
 h("open", url => {
   // Открываем только веб-ссылки: file:// и другие схемы из интерфейса запускать нельзя

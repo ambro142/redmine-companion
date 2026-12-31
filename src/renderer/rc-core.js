@@ -19,7 +19,7 @@ q:['Поиск по всем задачам…','Search all issues…'],u1:['П�
 reset:['Сбросить','Reset'],issueSearch:['Поиск','Search'],issueFilters:['Фильтры','Filters'],updateAutoInstall:['Устанавливать обновления автоматически','Install updates automatically'],
 updTitle:['Обновления','Updates'],
 updSubGh:['Новые версии берутся из релизов проекта на GitHub. Проверка запускается кнопкой (или раз в сутки, если включено ниже).','New versions come from the project releases on GitHub. The check runs when you press the button (or once a day if enabled below).'],
-updSubSv:['Новые версии берутся с подключённого сервера Redmine (плагин Messenger), интернет не нужен.','New versions come from the connected Redmine server (Messenger plugin), no internet needed.'],
+updSubSv:['Новые версии берутся с подключённого сервера Redmine (папка public/updates/companion), интернет не нужен.','New versions come from the connected Redmine server (public/updates/companion folder), no internet needed.'],
 updSrc:['Источник обновлений','Update source'],updSrcD:['Для сети без интернета выберите сервер Redmine','Choose the Redmine server for networks without internet'],
 updSrcGh:['GitHub (релизы проекта)','GitHub (project releases)'],updSrcSv:['Сервер Redmine (без интернета)','Redmine server (no internet)'],
 updCheck:['Проверить обновления','Check for updates'],updRelease:['Страница релиза','Release page'],
@@ -225,7 +225,8 @@ st.delta={a:full?0:a,c:full?0:c,s:Math.max(0,st.cache.size-(full?0:a+c)),ms:Date
 st.last=Date.now();st.err=null;st.ready=true;
 var open=0;st.sets.assigned.forEach(function(k){var i=st.cache.get(k);if(i&&i.status&&!A.closed(i.status.id))open++;});
 api.trayStatus(A.t('trayOk',{n:open})).catch(function(){});
-return api.notifyCheck(A.all(),me.id).catch(function(){return [];});});
+var sets={};['assigned','authored','watched'].forEach(function(k){sets[k]=Array.from(st.sets[k]||[]);});
+return api.notifyCheck(A.all(),me.id,false,sets).catch(function(){return [];});});
 }).then(function(evs){
 (evs||[]).forEach(function(e){
 A.addJ(e.kind,e.id,e.text,e.project,e.subject);

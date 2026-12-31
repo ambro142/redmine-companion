@@ -46,12 +46,20 @@ class NotificationService {
 
         notification.on("click", () => {
 
-            // require внутри, чтобы не получить циклическую зависимость при старте
-            const { showMainWindow } = require("../main/window");
+            // Окно создаёт main.js и отдаёт трею - берём его оттуда
+            const tray = trayInstance.get();
+            const win = tray && tray.window;
 
-            const win = showMainWindow();
+            if (!win)
+                return;
 
-            if (win && issueId)
+            if (win.isMinimized())
+                win.restore();
+
+            win.show();
+            win.focus();
+
+            if (issueId)
                 win.webContents.send("notification:open", issueId);
 
         });

@@ -45,7 +45,7 @@
 
 <header class="hd">
   <div class="br"><div class="lg"><svg viewBox="0 0 24 24" width="24" height="24"><use href="#i-cart"/></svg></div>
-  <h1>Redmine Companion<span class="ver" id="verChip">3.2.0</span></h1></div>
+  <h1>Redmine Companion<span class="ver" id="verChip">3.2.1</span></h1></div>
   <div class="hs"><span class="dot" id="connDot"></span><span class="x" id="connText">—</span></div>
   <button class="sb" id="syncBox"><svg class="ic"><use href="#i-sync"/></svg><span id="syncTime">—</span><span class="dc" id="deltaChip" hidden>Δ 0</span></button>
   <button class="ib red" id="rmLink" title="Redmine"><svg class="ic"><use href="#i-ext"/></svg></button>
@@ -141,7 +141,7 @@
     <div class="dv"></div>
     <div class="shd"><svg class="ic"><use href="#i-srv"/></svg><span data-i="conn">Подключение</span></div>
     <div class="conn"><span class="av" id="cAv" style="background:var(--gr)">—</span><div><div class="n" id="cName">—</div><div class="i" id="cInfo">—</div></div><span class="ok"><span class="dot"></span><span id="cState">—</span></span></div>
-    <div class="vl"><span data-i="ver">Версия</span>: <b id="cVer">3.2.0</b></div>
+    <div class="vl"><span data-i="ver">Версия</span>: <b id="cVer">3.2.1</b></div>
   </div>
   <div class="spn" id="s-sync" hidden>
     <div class="shd"><svg class="ic"><use href="#i-sync"/></svg><span data-i="t2">Синхронизация</span></div>
@@ -149,7 +149,7 @@
     <div class="srow"><div><div class="l" data-i="si">Интервал синхронизации</div><div class="d" data-i="sid">Как часто опрашивать сервер</div></div>
       <select id="sInt"><option value="60" data-i="m1">1 минута</option><option value="300" data-i="m5">5 минут</option><option value="600" data-i="m10">10 минут</option><option value="1800" data-i="m30">30 минут</option></select></div>
     <div class="srow"><div><div class="l" data-i="sa">Автосинхронизация</div><div class="d" data-i="sad">Фоновая дельта-синхронизация</div></div><label class="sw"><input type="checkbox" id="sAuto"><span class="tr"></span><span class="th"></span></label></div>
-    <div class="srow"><div><div class="l" data-i="sm">Максимум задач</div><div class="d" data-i="smd">Ограничение выборки</div></div><select id="sMax"><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1000</option></select></div>
+    <div class="srow"><div><div class="l" data-i="sm">Максимум задач</div><div class="d" data-i="smd">Ограничение выборки</div></div><select id="sMax"><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1000</option></select></div>
     <div class="info" id="dInfo"></div>
     <div class="dv"></div>
     <div class="shd"><svg class="ic"><use href="#i-sl"/></svg><span data-i="app">Приложение</span></div>
